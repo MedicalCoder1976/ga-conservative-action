@@ -9,6 +9,7 @@ import { useEffect, useState, Suspense } from 'react'
 import Link from 'next/link'
 import CountyElectionHistory from '@/components/CountyElectionHistory'
 import CountyIntelligenceCard from '@/components/CountyIntelligenceCard'
+import CountyFocusMap from '@/components/CountyFocusMap'
 
 interface CountyData {
   county: any
@@ -80,7 +81,12 @@ async function getCountyData(county: string, supabase: any) {
       data: { user },
     } = await supabase.auth.getUser()
 
-    const [countyRes, electionRes, demographicsRes, pollsRes, leadersRes, pointsRes, driftRes, historyRes, nonvoterRes] = await Promise.all([
+    const timeout = new Promise<never>((_, reject) => {
+      window.setTimeout(() => reject(new Error('County data request timed out')), 8000)
+    })
+
+    const [countyRes, electionRes, demographicsRes, pollsRes, leadersRes, pointsRes, driftRes, historyRes, nonvoterRes] = await Promise.race([
+      Promise.all([
       supabase
         .from('counties')
         .select('*')
@@ -109,7 +115,8 @@ async function getCountyData(county: string, supabase: any) {
       supabase
         .from('exit_polls')
         .select('*')
-        .eq('county', decodeURIComponent(county)),
+        .or(`county.eq.${decodeURIComponent(county)},county.is.null`)
+        .order('id', { ascending: true }),
       supabase
         .from('party_leaders')
         .select('*')
@@ -148,6 +155,8 @@ async function getCountyData(county: string, supabase: any) {
         if (!r.ok) return { error: `HTTP ${r.status}` }
         return r.json()
       }).catch(err => ({ error: err.message })),
+      ]),
+      timeout,
     ])
 
     // Transform election data to include percentages
@@ -275,7 +284,12 @@ function CountyDashboardContent() {
   })
   const [loading, setLoading] = useState(true)
   const [showIntel, setShowIntel] = useState(true)
-  const supabase = createClient()
+  const [supabase] = useState(() => createClient())
+
+  const refreshCountyData = async () => {
+    const result = await getCountyData(decodedCounty, supabase)
+    setData(result)
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -326,6 +340,55 @@ function CountyDashboardContent() {
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        {/* County command center */}
+        <section className="mb-8 grid gap-6 lg:grid-cols-[1.45fr_.55fr]">
+          <div className="overflow-hidden rounded-xl border-2 border-slate-600/50 bg-slate-800/60">
+            <div className="flex items-center justify-between border-b border-slate-700 px-5 py-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">County command map</p>
+                <h2 className="mt-1 text-xl font-black text-white">{decodedCounty} County</h2>
+              </div>
+              <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-300">
+                {score} activity pts
+              </span>
+            </div>
+            <CountyFocusMap county={decodedCounty} activityScore={score} />
+          </div>
+
+          <aside className="flex flex-col gap-4">
+            <div className="rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Top voter priorities</p>
+              <p className="mt-1 text-xs text-slate-400">Statewide exit and voter polls, applied to every county</p>
+              <div className="mt-4 space-y-2">
+                {(polls.length > 0
+                  ? polls.slice(0, 4).map((poll) => poll.question)
+                  : ['Economy and jobs', 'Election integrity', 'Education and parental rights', 'Crime and public safety']
+                ).map((issue, index) => (
+                  <button
+                    key={issue}
+                    type="button"
+                    className="flex w-full items-center gap-3 rounded-lg border border-slate-600 bg-slate-900/50 px-3 py-3 text-left text-sm font-bold text-slate-100 hover:border-amber-400 transition"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950">
+                      {index + 1}
+                    </span>
+                    <span>{issue}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!data.user && (
+              <Link
+                href="/auth/login"
+                className="rounded-xl border-2 border-blue-500/60 bg-blue-950/40 px-5 py-4 text-center font-bold text-blue-100 hover:bg-blue-900/50 transition"
+              >
+                Sign in to save tasks and wins
+              </Link>
+            )}
+          </aside>
+        </section>
+
         {/* Voter Drift Progress */}
         <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-6">
@@ -577,9 +640,16 @@ function CountyDashboardContent() {
         {/* Today's Mission */}
         <div className="grid md:grid-cols-2 gap-8 mb-8">
           <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-yellow-600/50 rounded-xl p-8">
-            <h3 className="text-2xl font-black text-yellow-400 mb-6">📋 WHAT CAN YOU DO TODAY ?</h3>
+            <div className="mb-6 flex items-end justify-between gap-3">
+              <h3 className="text-2xl font-black text-yellow-400">📋 TODAY'S ACTIONS</h3>
+              <span className="text-xs font-bold text-slate-400">Log verified work</span>
+            </div>
             <div className="space-y-4">
-              <div className="bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-blue-500">
+              <button
+                type="button"
+                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
+                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-blue-500 text-left"
+              >
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-bold">Canvas 5 Doors</p>
@@ -587,8 +657,12 @@ function CountyDashboardContent() {
                   </div>
                   <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+10 pts</span>
                 </div>
-              </div>
-              <div className="bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-green-500">
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
+                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-green-500 text-left"
+              >
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-bold">Share 3 Social Posts</p>
@@ -596,8 +670,12 @@ function CountyDashboardContent() {
                   </div>
                   <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+5 pts</span>
                 </div>
-              </div>
-              <div className="bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-purple-500">
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
+                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-purple-500 text-left"
+              >
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-bold">Make 10 Calls</p>
@@ -605,7 +683,7 @@ function CountyDashboardContent() {
                   </div>
                   <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+8 pts</span>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -614,7 +692,6 @@ function CountyDashboardContent() {
             <div className="bg-gradient-to-br from-red-900/40 to-red-800/40 border-2 border-red-600/50 rounded-xl p-6">
               <div className="text-4xl font-black text-red-400 mb-2">{score}</div>
               <p className="text-red-300 font-bold">Your County Score</p>
-              <p className="text-sm text-red-400/70 mt-2">Rank this week: #3 in Region</p>
             </div>
           </div>
         </div>
@@ -811,22 +888,18 @@ function CountyDashboardContent() {
             </div>
           )}
         </div>
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
+        <div id="log-activity" className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
           <h3 className="text-2xl font-black text-green-400 mb-6">✍️ LOG ACTIVITY</h3>
           {data.user ? (
             <ActivityLogger
               userId={data.user.id}
               county={decodedCounty}
-              onSuccess={() => {
-                // Optionally refresh data here
-              }}
+              onSuccess={refreshCountyData}
             />
           ) : (
             <GuestActivityLogger
               county={decodedCounty}
-              onActivityLogged={() => {
-                // Optionally refresh data here
-              }}
+              onActivityLogged={refreshCountyData}
             />
           )}
         </div>

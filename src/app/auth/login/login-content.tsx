@@ -202,7 +202,7 @@ export default function LoginPageContent() {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Social Login <span className="text-xs bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded ml-2 font-bold">Coming Soon</span>
+                Social Login
               </button>
             </div>
 
@@ -269,19 +269,30 @@ export default function LoginPageContent() {
               </>
             )}
 
-            {/* OAuth Coming Soon */}
+            {/* OAuth providers */}
             {loginMode === 'oauth' && (
-              <div className="space-y-3 py-8">
-                <div className="bg-yellow-50 border-2 border-yellow-400 p-6 rounded-lg text-center">
-                  <div className="text-4xl mb-3">🚀</div>
-                  <h3 className="text-xl font-bold text-yellow-900 mb-2">Coming Soon!</h3>
-                  <p className="text-yellow-800 font-semibold">
-                    Social login with Google, Apple, and Facebook will be available soon.
-                  </p>
-                  <p className="text-yellow-700 text-sm mt-4 font-semibold">
-                    For now, use the Sign In tab with your test account.
-                  </p>
-                </div>
+              <div className="space-y-3">
+                {([
+                  ['google', 'G', 'Continue with Google', 'border-slate-300 bg-white text-slate-900'],
+                  ['facebook', 'f', 'Continue with Facebook', 'border-blue-700 bg-blue-600 text-white'],
+                  ['apple', '●', 'Continue with Apple', 'border-slate-900 bg-slate-950 text-white'],
+                ] as const).map(([provider, icon, label, styles]) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    onClick={() => handleOAuthSignIn(provider)}
+                    disabled={loading}
+                    className={`flex w-full items-center justify-center gap-3 rounded-lg border-2 px-6 py-4 text-lg font-bold transition disabled:opacity-50 ${styles}`}
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-current text-base font-black">
+                      {icon}
+                    </span>
+                    {loading ? 'Connecting...' : label}
+                  </button>
+                ))}
+                <p className="pt-2 text-center text-xs font-semibold text-slate-500">
+                  Providers must also be enabled in your Supabase Auth dashboard.
+                </p>
               </div>
             )}
 
