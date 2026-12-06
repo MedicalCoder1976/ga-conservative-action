@@ -37,6 +37,37 @@ export default function LoginPageContent() {
     }
   }, [searchParams])
 
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash || !hash.includes('access_token')) return
+
+    const fragment = new URLSearchParams(hash.slice(1))
+    const accessToken = fragment.get('access_token')
+    const refreshToken = fragment.get('refresh_token')
+    if (!accessToken || !refreshToken) return
+
+    let active = true
+    supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    }).then(({ error: sessionError }) => {
+      if (!active) return
+      if (sessionError) {
+        setError(sessionError.message)
+        return
+      }
+      window.history.replaceState({}, document.title, '/dashboard')
+      router.replace('/dashboard')
+    }).catch((sessionError: unknown) => {
+      if (!active) return
+      setError(sessionError instanceof Error ? sessionError.message : 'Failed to complete social sign-in')
+    })
+
+    return () => {
+      active = false
+    }
+  }, [router, supabase])
+
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
