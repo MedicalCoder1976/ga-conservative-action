@@ -147,7 +147,7 @@ export default function LoginPageContent() {
     }
   }
 
-  const handleOAuthSignIn = async (provider: 'google' | 'apple' | 'facebook') => {
+  const handleOAuthSignIn = async (provider: 'google' | 'azure' | 'facebook') => {
     setLoading(true)
     setError(null)
 
@@ -306,7 +306,7 @@ export default function LoginPageContent() {
                 {([
                   ['google', 'G', 'Continue with Google', 'border-slate-300 bg-white text-slate-900'],
                   ['facebook', 'f', 'Continue with Facebook', 'border-blue-700 bg-blue-600 text-white'],
-                  ['apple', '●', 'Continue with Apple', 'border-slate-900 bg-slate-950 text-white'],
+                  ['azure', 'M', 'Continue with Microsoft', 'border-sky-700 bg-sky-700 text-white'],
                 ] as const).map(([provider, icon, label, styles]) => (
                   <button
                     key={provider}
