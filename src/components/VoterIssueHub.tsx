@@ -52,7 +52,28 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   useEffect(() => {
-    void loadIssues()
+    let active = true
+    fetch(`/api/concerns?county=${encodeURIComponent(county)}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Failed to load voter concerns')
+        return response.json()
+      })
+      .then((data) => {
+        if (!active) return
+        setIssues(data.issues || [])
+        const ranked: Record<string, number> = {}
+        for (const priority of data.priorities || []) ranked[priority.concern_id] = priority.rank
+        setPriorities(ranked)
+      })
+      .catch(() => {
+        if (active) setIssues([])
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [county])
 
   const submitAction = async (action: Record<string, unknown>) => {

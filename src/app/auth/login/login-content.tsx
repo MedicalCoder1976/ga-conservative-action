@@ -1,16 +1,16 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { AlertCircle } from 'lucide-react'
+import Link from 'next/link'
 
 export default function LoginPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -19,11 +19,11 @@ export default function LoginPageContent() {
   const [loginMode, setLoginMode] = useState<'oauth' | 'password'>('password') // Default to password for now
   const supabase = createClient()
 
-  const getReturnTo = () => {
+  const getReturnTo = useCallback(() => {
     const requested = searchParams.get('returnTo')
     if (!requested) return '/dashboard'
     return requested.startsWith('/') ? requested : '/dashboard'
-  }
+  }, [searchParams])
 
   // Check for errors from OAuth callback
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function LoginPageContent() {
       } else if (errorParam === 'server_error') {
         errorMessage = 'Server error during authentication. Please try again.'
       }
-      setError(errorMessage)
+      queueMicrotask(() => setError(errorMessage))
     }
   }, [searchParams])
 
@@ -74,7 +74,7 @@ export default function LoginPageContent() {
     return () => {
       active = false
     }
-  }, [router, supabase])
+  }, [router, supabase, getReturnTo])
 
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -102,7 +102,7 @@ export default function LoginPageContent() {
       console.log('🔐 Attempting login with email:', email)
       
       // Sign in with email and password
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
@@ -118,9 +118,9 @@ export default function LoginPageContent() {
       
       // Redirect to homepage or dashboard
       router.push(getReturnTo())
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('❌ Exception:', err)
-      setError(err.message || 'Failed to sign in. Check your email/username and password.')
+      setError(err instanceof Error ? err.message : 'Failed to sign in. Check your email/username and password.')
     } finally {
       setLoading(false)
     }
@@ -132,36 +132,13 @@ export default function LoginPageContent() {
     router.push(getReturnTo())
   }
 
-  const handleEmailSignIn = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    setSuccess(false)
-
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(getReturnTo())}`,
-        },
-      })
-      if (error) throw error
-      setSuccess(true)
-      setEmail('')
-    } catch (err: any) {
-      setError(err.message || 'Failed to sign in with email')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const handleOAuthSignIn = async (provider: 'google') => {
     setLoading(true)
     setError(null)
     sessionStorage.setItem('authReturnTo', getReturnTo())
 
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(getReturnTo())}`,
@@ -172,12 +149,9 @@ export default function LoginPageContent() {
         console.error('OAuth error:', error)
         throw error
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('OAuth exception:', err)
-      setError(
-        err.message ||
-        `Failed to connect with ${provider}. Make sure it's configured in Supabase console.`
-      )
+      setError(err instanceof Error ? err.message : `Failed to connect with ${provider}.`)
       setLoading(false)
     }
   }
@@ -191,9 +165,9 @@ export default function LoginPageContent() {
             <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">GA</div>
             <h1 className="text-2xl font-bold text-slate-900">GA Issues</h1>
           </div>
-          <a href="/" className="text-red-600 hover:text-red-700 font-semibold transition text-lg">
+          <Link href="/" className="text-red-600 hover:text-red-700 font-semibold transition text-lg">
             ← Back
-          </a>
+          </Link>
         </div>
       </header>
 
