@@ -305,9 +305,9 @@ export default function LoginPageContent() {
 
             <p className="text-center text-sm text-slate-600 font-semibold">
               By signing in, you agree to our{' '}
-              <a href="/terms" className="text-red-600 hover:text-red-700 font-bold underline">
+              <Link href="/terms" className="text-red-600 hover:text-red-700 font-bold underline">
                 terms of service
-              </a>
+              </Link>
             </p>
           </CardContent>
         </Card>

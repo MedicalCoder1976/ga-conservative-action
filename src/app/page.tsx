@@ -256,7 +256,7 @@ export default function HomePage() {
               <ul className="space-y-2 text-sm text-slate-700">
                 <li><a href="#how-it-works" className="hover:text-red-600 transition font-semibold">How It Works</a></li>
                 <li><a href="#why" className="hover:text-red-600 transition font-semibold">Why It Matters</a></li>
-                <li><a href="#" className="hover:text-red-600 transition font-semibold">Features</a></li>
+                <li><a href="#features" className="hover:text-red-600 transition font-semibold">Features</a></li>
               </ul>
             </div>
             <div>
@@ -264,7 +264,7 @@ export default function HomePage() {
               <ul className="space-y-2 text-sm text-slate-700">
                 <li><a href="/education" className="hover:text-red-600 transition font-semibold">Learning</a></li>
                 <li><a href="/talking-points" className="hover:text-red-600 transition font-semibold">Resources</a></li>
-                <li><a href="#" className="hover:text-red-600 transition font-semibold">Community</a></li>
+                <li><a href="/directory" className="hover:text-red-600 transition font-semibold">Community</a></li>
               </ul>
             </div>
             <div>
