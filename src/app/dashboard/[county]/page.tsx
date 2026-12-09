@@ -112,7 +112,7 @@ async function getCountyData(county: string, supabase: any) {
         .from('demographics')
         .select('*')
         .eq('county', decodeURIComponent(county))
-        .single(),
+        .maybeSingle(),
       supabase
         .from('exit_polls')
         .select('*')
