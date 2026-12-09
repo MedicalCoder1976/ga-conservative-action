@@ -147,7 +147,7 @@ export default function LoginPageContent() {
     }
   }
 
-  const handleOAuthSignIn = async (provider: 'google' | 'azure' | 'facebook') => {
+  const handleOAuthSignIn = async (provider: 'google') => {
     setLoading(true)
     setError(null)
 
@@ -303,26 +303,19 @@ export default function LoginPageContent() {
             {/* OAuth providers */}
             {loginMode === 'oauth' && (
               <div className="space-y-3">
-                {([
-                  ['google', 'G', 'Continue with Google', 'border-slate-300 bg-white text-slate-900'],
-                  ['facebook', 'f', 'Continue with Facebook', 'border-blue-700 bg-blue-600 text-white'],
-                  ['azure', 'M', 'Continue with Microsoft', 'border-sky-700 bg-sky-700 text-white'],
-                ] as const).map(([provider, icon, label, styles]) => (
-                  <button
-                    key={provider}
-                    type="button"
-                    onClick={() => handleOAuthSignIn(provider)}
-                    disabled={loading}
-                    className={`flex w-full items-center justify-center gap-3 rounded-lg border-2 px-6 py-4 text-lg font-bold transition disabled:opacity-50 ${styles}`}
-                  >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-current text-base font-black">
-                      {icon}
-                    </span>
-                    {loading ? 'Connecting...' : label}
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => handleOAuthSignIn('google')}
+                  disabled={loading}
+                  className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-slate-300 bg-white px-6 py-4 text-lg font-bold text-slate-900 transition disabled:opacity-50"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-current text-base font-black">
+                    G
+                  </span>
+                  {loading ? 'Connecting...' : 'Continue with Google'}
+                </button>
                 <p className="pt-2 text-center text-xs font-semibold text-slate-500">
-                  Providers must also be enabled in your Supabase Auth dashboard.
+                  Google sign-in is enabled in Supabase.
                 </p>
               </div>
             )}

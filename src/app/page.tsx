@@ -126,7 +126,7 @@ export default function HomePage() {
             {
               num: '01',
               title: 'Sign In',
-              desc: 'Just your social account (Google, Apple, Facebook) or email. No complex forms needed.',
+              desc: 'Use Google or email. No complex forms needed.',
               icon: '🔐',
             },
             {
