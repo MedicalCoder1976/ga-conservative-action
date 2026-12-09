@@ -1,0 +1,337 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+
+interface VoterIssue {
+  id: string
+  concern_topic: string
+  description?: string
+  what_they_say?: string
+  resolution_suggestion?: string
+  mention_count?: number
+  state_mentions?: number
+  county_outreach?: number
+  county_feedback?: number
+  level?: 'local' | 'state' | 'national'
+  county?: string | null
+}
+
+interface VoterIssueHubProps {
+  county: string
+  userId: string | null
+}
+
+export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
+  const [issues, setIssues] = useState<VoterIssue[]>([])
+  const [priorities, setPriorities] = useState<Record<string, number>>({})
+  const [selectedIssue, setSelectedIssue] = useState<string | null>(null)
+  const [newIssue, setNewIssue] = useState('')
+  const [newIssueDetails, setNewIssueDetails] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const [contactName, setContactName] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState<string | null>(null)
+
+  const loadIssues = async () => {
+    setLoading(true)
+    try {
+      const response = await fetch(`/api/concerns?county=${encodeURIComponent(county)}`)
+      if (!response.ok) throw new Error('Failed to load voter concerns')
+      const data = await response.json()
+      setIssues(data.issues || [])
+      const ranked: Record<string, number> = {}
+      for (const priority of data.priorities || []) ranked[priority.concern_id] = priority.rank
+      setPriorities(ranked)
+    } catch {
+      setIssues([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void loadIssues()
+  }, [county])
+
+  const submitAction = async (action: Record<string, unknown>) => {
+    const response = await fetch('/api/concerns', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ county, ...action }),
+    })
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.error || 'Unable to save')
+    return data
+  }
+
+  const rankIssue = async (concernId: string, rankDelta: number) => {
+    if (!userId) return
+    const currentRank = priorities[concernId] || 6
+    const nextRank = Math.max(1, Math.min(20, currentRank + rankDelta))
+    setPriorities((current) => ({ ...current, [concernId]: nextRank }))
+    setStatus('Priority saved')
+    try {
+      await submitAction({ action: 'rank', concern_id: concernId, rank: nextRank })
+      await loadIssues()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to save priority')
+    }
+  }
+
+  const addIssue = async () => {
+    if (!userId) return
+    if (newIssue.trim().length < 3) {
+      setStatus('Enter an issue title')
+      return
+    }
+    try {
+      await submitAction({
+        action: 'add_issue',
+        topic: newIssue.trim(),
+        description: newIssueDetails.trim(),
+        what_they_say: newIssueDetails.trim(),
+      })
+      setNewIssue('')
+      setNewIssueDetails('')
+      setStatus('Issue added and visible in the county')
+      await loadIssues()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to add issue')
+    }
+  }
+
+  const logOutreach = async (concernId: string) => {
+    if (!userId) return
+    try {
+      await submitAction({
+        action: 'outreach',
+        concern_id: concernId,
+        activity_type: 'Voter conversation',
+        contact_name: contactName.trim(),
+        feedback: feedback.trim(),
+      })
+      setContactName('')
+      setFeedback('')
+      setMessage('')
+      setStatus('Voter contact and issue mention logged')
+      await loadIssues()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to log outreach')
+    }
+  }
+
+  const logFeedback = async (concernId: string) => {
+    if (!userId) return
+    if (feedback.trim().length < 3) {
+      setStatus('Enter voter feedback')
+      return
+    }
+    try {
+      await submitAction({ action: 'feedback', concern_id: concernId, feedback: feedback.trim() })
+      setFeedback('')
+      setStatus('Voter feedback captured')
+      await loadIssues()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to capture feedback')
+    }
+  }
+
+  const rankedCount = Object.keys(priorities).length
+
+  return (
+    <section className="mb-8 rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Voter priorities</p>
+          <h2 className="mt-1 text-2xl font-black text-white">County issues and outreach</h2>
+        </div>
+        {userId && <span className="text-xs font-bold text-amber-200">{rankedCount} priorities ranked</span>}
+      </div>
+
+      {status && (
+        <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-sm font-bold text-amber-100">
+          {status}
+        </div>
+      )}
+
+      {!userId && (
+        <Link
+          href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
+          className="mt-4 inline-block rounded-lg border-2 border-blue-500 px-4 py-3 font-bold text-blue-200 hover:bg-blue-950/40"
+        >
+          Sign in to rank issues and log voter outreach
+        </Link>
+      )}
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_.65fr]">
+        <div className="max-h-[520px] overflow-y-auto pr-1">
+          {loading ? (
+            <p className="text-sm text-slate-400">Loading voter concerns...</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {issues.map((issue) => {
+                const flags = Math.min(12, Math.floor((issue.state_mentions || 0) / 10))
+                const rank = priorities[issue.id]
+                return (
+                  <article
+                    key={issue.id}
+                    className={`rounded-lg border p-4 ${selectedIssue === issue.id ? 'border-amber-400 bg-amber-950/20' : 'border-slate-600 bg-slate-900/50'}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIssue(issue.id === selectedIssue ? null : issue.id)}
+                      className="w-full text-left"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                            {issue.level === 'local' ? `${county} County` : issue.level === 'state' ? 'Georgia statewide' : 'National'}
+                          </p>
+                          <h3 className="mt-1 font-black text-white">{issue.concern_topic}</h3>
+                        </div>
+                        {rank && (
+                          <span className="rounded-full bg-amber-400 px-2 py-1 text-xs font-black text-slate-950">
+                            #{rank}
+                          </span>
+                        )}
+                      </div>
+                      {issue.description && <p className="mt-2 text-xs leading-relaxed text-slate-300">{issue.description}</p>}
+                      <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
+                          State mentions: {issue.state_mentions || 0}
+                        </span>
+                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
+                          County outreach: {issue.county_outreach || 0}
+                        </span>
+                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
+                          Feedback: {issue.county_feedback || 0}
+                        </span>
+                      </div>
+                      {flags > 0 && (
+                        <p className="mt-2 text-sm" title={`${flags} statewide issue crosses`}>
+                          {Array.from({ length: flags }).map((_, flagIndex) => <span key={flagIndex}>✚ </span>)}
+                        </p>
+                      )}
+                    </button>
+
+                    {selectedIssue === issue.id && (
+                      <div className="mt-4 space-y-3 border-t border-slate-700 pt-4">
+                        {issue.what_they_say && (
+                          <p className="rounded bg-slate-950/50 p-3 text-xs italic text-slate-300">
+                            “{issue.what_they_say}”
+                          </p>
+                        )}
+                        {issue.resolution_suggestion && (
+                          <p className="text-xs text-slate-300">
+                            <strong className="text-amber-300">Suggested voter message:</strong>{' '}
+                            Talk with voters about {issue.concern_topic.toLowerCase()}. {issue.resolution_suggestion}
+                          </p>
+                        )}
+
+                        {userId ? (
+                          <>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => rankIssue(issue.id, -1)}
+                                className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
+                              >
+                                ↑ Rank
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => rankIssue(issue.id, 1)}
+                                className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
+                              >
+                                ↓ Rank
+                              </button>
+                            </div>
+                            <input
+                              value={contactName}
+                              onChange={(event) => setContactName(event.target.value)}
+                              placeholder="Contact name (optional)"
+                              className="w-full rounded border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+                            />
+                            <textarea
+                              value={feedback}
+                              onChange={(event) => setFeedback(event.target.value)}
+                              placeholder="What did the voter say?"
+                              className="min-h-20 w-full rounded border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => logFeedback(issue.id)}
+                                className="rounded bg-amber-500 px-3 py-2 text-xs font-black text-slate-950"
+                              >
+                                Capture feedback
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => logOutreach(issue.id)}
+                                className="rounded bg-green-600 px-3 py-2 text-xs font-black text-white"
+                              >
+                                Log voter contact
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <Link
+                            href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
+                            className="inline-block rounded border border-blue-500 px-3 py-2 text-xs font-bold text-blue-200"
+                          >
+                            Sign in to rank, contact, and capture feedback
+                          </Link>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <aside className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
+          <h3 className="font-black text-white">Add an issue</h3>
+          <p className="mt-1 text-xs text-slate-400">
+            Add a concern raised by a voter. It becomes visible across county, state, and national views.
+          </p>
+          {userId ? (
+            <div className="mt-4 space-y-3">
+              <input
+                value={newIssue}
+                onChange={(event) => setNewIssue(event.target.value)}
+                placeholder="Issue title"
+                className="w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+              />
+              <textarea
+                value={newIssueDetails}
+                onChange={(event) => setNewIssueDetails(event.target.value)}
+                placeholder="What are voters saying?"
+                className="min-h-24 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+              />
+              <button
+                type="button"
+                onClick={addIssue}
+                className="w-full rounded bg-red-600 px-4 py-3 text-sm font-black text-white"
+              >
+                Add issue to county
+              </button>
+            </div>
+          ) : (
+            <Link
+              href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
+              className="mt-4 inline-block rounded border border-blue-500 px-3 py-2 text-xs font-bold text-blue-200"
+            >
+              Sign in to add issues
+            </Link>
+          )}
+          {message && <p className="mt-3 text-xs text-slate-300">{message}</p>}
+        </aside>
+      </div>
+    </section>
+  )
+}

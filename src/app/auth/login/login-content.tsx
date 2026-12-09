@@ -19,6 +19,12 @@ export default function LoginPageContent() {
   const [loginMode, setLoginMode] = useState<'oauth' | 'password'>('password') // Default to password for now
   const supabase = createClient()
 
+  const getReturnTo = () => {
+    const requested = searchParams.get('returnTo')
+    if (!requested) return '/dashboard'
+    return requested.startsWith('/') ? requested : '/dashboard'
+  }
+
   // Check for errors from OAuth callback
   useEffect(() => {
     const errorParam = searchParams.get('error')
@@ -56,8 +62,10 @@ export default function LoginPageContent() {
         setError(sessionError.message)
         return
       }
-      window.history.replaceState({}, document.title, '/dashboard')
-      router.replace('/dashboard')
+      const returnTo = sessionStorage.getItem('authReturnTo') || getReturnTo()
+      sessionStorage.removeItem('authReturnTo')
+      window.history.replaceState({}, document.title, returnTo)
+      router.replace(returnTo)
     }).catch((sessionError: unknown) => {
       if (!active) return
       setError(sessionError instanceof Error ? sessionError.message : 'Failed to complete social sign-in')
@@ -79,7 +87,7 @@ export default function LoginPageContent() {
       if (!username && !password) {
         // Create anonymous session or redirect to dashboard
         console.log('🔐 Guest access - redirecting to dashboard')
-        router.push('/dashboard')
+        router.push(getReturnTo())
         return
       }
 
@@ -109,7 +117,7 @@ export default function LoginPageContent() {
       console.log('✅ Login successful, redirecting...')
       
       // Redirect to homepage or dashboard
-      router.push('/')
+      router.push(getReturnTo())
     } catch (err: any) {
       console.error('❌ Exception:', err)
       setError(err.message || 'Failed to sign in. Check your email/username and password.')
@@ -121,7 +129,7 @@ export default function LoginPageContent() {
   const handleGuestAccess = () => {
     setLoading(true)
     // Redirect to dashboard without authentication
-    router.push('/dashboard')
+    router.push(getReturnTo())
   }
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
@@ -134,7 +142,7 @@ export default function LoginPageContent() {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(getReturnTo())}`,
         },
       })
       if (error) throw error
@@ -150,12 +158,13 @@ export default function LoginPageContent() {
   const handleOAuthSignIn = async (provider: 'google') => {
     setLoading(true)
     setError(null)
+    sessionStorage.setItem('authReturnTo', getReturnTo())
 
     try {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(getReturnTo())}`,
           skipBrowserRedirect: false,
         },
       })

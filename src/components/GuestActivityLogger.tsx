@@ -249,7 +249,7 @@ export default function GuestActivityLogger({
           </button>
 
           <a
-            href="/auth/login"
+            href={`/auth/login?returnTo=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard')}`}
             className="block w-full px-6 py-3 text-center bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold rounded-lg transition-colors"
           >
             Sign In Instead
@@ -372,7 +372,7 @@ export default function GuestActivityLogger({
             Already have an account?
           </p>
           <a
-            href="/auth/login"
+            href={`/auth/login?returnTo=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/dashboard')}`}
             className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition"
           >
             Sign In to Save Progress

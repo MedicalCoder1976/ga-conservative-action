@@ -143,7 +143,7 @@ export default function ProfilePage() {
               <p className="text-red-800">
                 {error || 'Please sign in to view your profile.'}
               </p>
-              <Link href="/auth/login">
+              <Link href={`/auth/login?returnTo=${encodeURIComponent('/profile')}`}>
                 <Button className="mt-4 bg-red-700 hover:bg-red-800">Sign In</Button>
               </Link>
             </CardContent>

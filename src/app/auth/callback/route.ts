@@ -6,6 +6,8 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code')
   const error = searchParams.get('error')
   const errorDescription = searchParams.get('error_description')
+  const requestedReturnTo = searchParams.get('returnTo')
+  const returnTo = requestedReturnTo?.startsWith('/') ? requestedReturnTo : '/dashboard'
 
   // Handle OAuth errors
   if (error) {
@@ -34,7 +36,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(redirectUrl)
       }
       
-      return NextResponse.redirect(new URL('/dashboard', request.url))
+      return NextResponse.redirect(new URL(returnTo, request.url))
     } catch (err) {
       console.error('Callback error:', err)
       const redirectUrl = new URL('/auth/login', request.url)

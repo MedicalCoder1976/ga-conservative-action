@@ -131,7 +131,7 @@ async function handleTrending() {
         county: concern.county,
         frequency: concern.frequency,
         mentions: concern.mention_count,
-        change: Math.floor(Math.random() * 50) + 10,
+        change: concern.mention_count || 0,
       }))
     );
   } catch (error) {

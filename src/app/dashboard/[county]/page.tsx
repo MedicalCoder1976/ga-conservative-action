@@ -10,6 +10,7 @@ import Link from 'next/link'
 import CountyElectionHistory from '@/components/CountyElectionHistory'
 import CountyIntelligenceCard from '@/components/CountyIntelligenceCard'
 import CountyFocusMap from '@/components/CountyFocusMap'
+import VoterIssueHub from '@/components/VoterIssueHub'
 
 interface CountyData {
   county: any
@@ -380,7 +381,7 @@ function CountyDashboardContent() {
 
             {!data.user && (
               <Link
-                href="/auth/login"
+                href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(decodedCounty)}`)}`}
                 className="rounded-xl border-2 border-blue-500/60 bg-blue-950/40 px-5 py-4 text-center font-bold text-blue-100 hover:bg-blue-900/50 transition"
               >
                 Sign in to save tasks and wins
@@ -388,6 +389,8 @@ function CountyDashboardContent() {
             )}
           </aside>
         </section>
+
+        <VoterIssueHub county={decodedCounty} userId={data.user?.id || null} />
 
         {/* Voter Drift Progress */}
         <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
