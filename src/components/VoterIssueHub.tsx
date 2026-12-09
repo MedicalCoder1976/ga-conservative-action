@@ -89,8 +89,10 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
 
   const rankIssue = async (concernId: string, rankDelta: number) => {
     if (!userId) return
-    const currentRank = priorities[concernId] || 6
-    const nextRank = Math.max(1, Math.min(20, currentRank + rankDelta))
+    const currentRank = priorities[concernId]
+    const nextRank = currentRank
+      ? Math.max(1, Math.min(20, currentRank + rankDelta))
+      : 1
     setPriorities((current) => ({ ...current, [concernId]: nextRank }))
     setStatus('Priority saved')
     try {

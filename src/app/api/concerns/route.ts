@@ -158,6 +158,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Valid concern and rank are required' }, { status: 400 })
       }
 
+      const existingPriority = await supabase
+        .from('voter_issue_priorities')
+        .select('rank')
+        .eq('user_id', user.id)
+        .eq('county', county)
+        .eq('concern_id', concernId)
+        .maybeSingle()
+      if (existingPriority.error) throw existingPriority.error
+
+      if (!existingPriority.data && rank > 1) {
+        return NextResponse.json({ error: 'New priorities must start at rank 1' }, { status: 400 })
+      }
+
       const result = await supabase
         .from('voter_issue_priorities')
         .upsert({
