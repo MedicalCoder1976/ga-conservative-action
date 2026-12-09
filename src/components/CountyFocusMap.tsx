@@ -9,6 +9,59 @@ interface CountyFocusMapProps {
   activityScore: number
 }
 
+const smoothRing = (ring: number[][], iterations = 2): number[][] => {
+  let points = ring
+  for (let pass = 0; pass < iterations; pass++) {
+    if (points.length < 4) break
+    const closed = points[0][0] === points[points.length - 1][0] &&
+      points[0][1] === points[points.length - 1][1]
+    const source = closed ? points.slice(0, -1) : points
+    if (source.length < 3) break
+
+    const smoothed: number[][] = []
+    for (let index = 0; index < source.length; index++) {
+      const current = source[index]
+      const next = source[(index + 1) % source.length]
+      smoothed.push([
+        current[0] * 0.75 + next[0] * 0.25,
+        current[1] * 0.75 + next[1] * 0.25,
+      ])
+      smoothed.push([
+        current[0] * 0.25 + next[0] * 0.75,
+        current[1] * 0.25 + next[1] * 0.75,
+      ])
+    }
+    smoothed.push(smoothed[0])
+    points = smoothed
+  }
+  return points
+}
+
+const smoothFeature = (feature: any) => {
+  if (!feature?.geometry) return feature
+  if (feature.geometry.type === 'Polygon') {
+    return {
+      ...feature,
+      geometry: {
+        ...feature.geometry,
+        coordinates: feature.geometry.coordinates.map((ring: number[][]) => smoothRing(ring)),
+      },
+    }
+  }
+  if (feature.geometry.type === 'MultiPolygon') {
+    return {
+      ...feature,
+      geometry: {
+        ...feature.geometry,
+        coordinates: feature.geometry.coordinates.map((polygon: number[][][]) =>
+          polygon.map((ring: number[][]) => smoothRing(ring))
+        ),
+      },
+    }
+  }
+  return feature
+}
+
 const CITY_LABELS: Record<string, string[]> = {
   Fulton: ['Atlanta', 'Sandy Springs', 'Roswell'],
   Gwinnett: ['Lawrenceville', 'Norcross', 'Snellville'],
@@ -54,7 +107,58 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
   const [ready, setReady] = useState(false)
+  const [fallbackPath, setFallbackPath] = useState('')
   const flags = Math.max(0, Math.min(12, Math.floor(activityScore / 25)))
+
+  const buildFallbackPath = (feature: any) => {
+    if (!feature?.geometry) return ''
+
+    const polygons =
+      feature.geometry.type === 'MultiPolygon'
+        ? feature.geometry.coordinates
+        : [feature.geometry.coordinates]
+
+    const rings = polygons
+      .map((polygon: any[]) => (polygon?.[0] ? polygon[0] : []))
+      .filter((ring: any[]) => ring.length > 2)
+    if (rings.length === 0) return ''
+
+    const ring = rings.reduce((largest: any[], candidate: any[]) =>
+      candidate.length > largest.length ? candidate : largest
+    , rings[0])
+
+    const xs = ring.map((point: number[]) => point[0])
+    const ys = ring.map((point: number[]) => point[1])
+    const minX = Math.min(...xs)
+    const maxX = Math.max(...xs)
+    const minY = Math.min(...ys)
+    const maxY = Math.max(...ys)
+    const width = maxX - minX || 1
+    const height = maxY - minY || 1
+    const scale = Math.min(350 / width, 180 / height)
+    const offsetX = (420 - width * scale) / 2
+    const offsetY = (220 - height * scale) / 2
+
+    const projected = smoothRing(ring, 3).map((point: number[]) => [
+      offsetX + (point[0] - minX) * scale,
+      offsetY + (maxY - point[1]) * scale,
+    ])
+
+    if (projected.length < 4) return ''
+
+    let path = `M${projected[0][0].toFixed(1)},${projected[0][1].toFixed(1)}`
+    for (let index = 0; index < projected.length - 1; index++) {
+      const current = projected[index]
+      const next = projected[index + 1]
+      const midpointX = (current[0] + next[0]) / 2
+      const midpointY = (current[1] + next[1]) / 2
+      path += ` Q${current[0].toFixed(1)},${current[1].toFixed(1)} ${midpointX.toFixed(1)},${midpointY.toFixed(1)}`
+    }
+    const last = projected[projected.length - 1]
+    const first = projected[0]
+    path += ` Q${last[0].toFixed(1)},${last[1].toFixed(1)} ${first[0].toFixed(1)},${first[1].toFixed(1)} Z`
+    return path
+  }
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -69,7 +173,7 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
   useEffect(() => {
     let cancelled = false
 
-    Promise.all([import('leaflet'), fetch('/data/georgia-counties-detailed.json').then((r) => r.json())])
+    Promise.all([import('leaflet'), fetch('/data/georgia-counties-all-159.json').then((r) => r.json())])
       .then(([leafletModule, geoData]) => {
         if (cancelled || !containerRef.current) return
         const L = leafletModule.default
@@ -77,6 +181,7 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
           (item: any) => item.properties?.name?.toLowerCase() === county.toLowerCase()
         )
         if (!feature) return
+        setFallbackPath(buildFallbackPath(feature))
 
         if (!mapRef.current) {
           mapRef.current = L.map(containerRef.current, {
@@ -92,12 +197,14 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
 
         mapRef.current.eachLayer((layer: any) => mapRef.current.removeLayer(layer))
 
-        const countyLayer = L.geoJSON(feature, {
+        const countyLayer = L.geoJSON(smoothFeature(feature), {
           style: {
             color: '#ef4444',
             weight: 3,
             fillColor: '#fee2e2',
             fillOpacity: 0.85,
+            lineCap: 'round',
+            lineJoin: 'round',
           },
         }).addTo(mapRef.current)
 
@@ -150,7 +257,7 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
             aria-label={`Rough outline map of ${county} County`}
           >
             <path
-              d="M82 45L145 24L218 38L286 28L332 74L349 139L300 185L230 196L164 177L103 184L70 128Z"
+              d={fallbackPath || 'M210 35L275 60L310 115L275 180L210 195L145 180L110 115L145 60Z'}
               fill="#fee2e2"
               stroke="#ef4444"
               strokeWidth="5"
