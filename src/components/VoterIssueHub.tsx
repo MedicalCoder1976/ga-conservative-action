@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
 
 interface VoterIssue {
   id: string
@@ -22,6 +23,19 @@ interface VoterIssueHubProps {
   userId: string | null
 }
 
+const engagementRanks = [
+  { min: 0, name: 'New Neighbor' },
+  { min: 50, name: 'Issue Spotter' },
+  { min: 150, name: 'Community Advocate' },
+  { min: 300, name: 'Precinct Organizer' },
+  { min: 600, name: 'County Connector' },
+  { min: 1200, name: 'County Champion' },
+  { min: 2500, name: 'Georgia Trailblazer' },
+]
+
+const getEngagementRank = (points: number) =>
+  [...engagementRanks].reverse().find((rank) => points >= rank.min) || engagementRanks[0]
+
 export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   const [issues, setIssues] = useState<VoterIssue[]>([])
   const [priorities, setPriorities] = useState<Record<string, number>>({})
@@ -33,6 +47,43 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<string | null>(null)
+  const [engagement, setEngagement] = useState<{
+    points: number
+    countyRank: number | null
+    stateRank: number | null
+  }>({ points: 0, countyRank: null, stateRank: null })
+
+  useEffect(() => {
+    if (!userId) {
+      return
+    }
+
+    let active = true
+    const supabase = createClient()
+    Promise.all([
+      supabase.from('profiles').select('id,county,points').eq('id', userId).maybeSingle(),
+      supabase.from('profiles').select('id,county,points').eq('county', county).order('points', { ascending: false }),
+      supabase.from('profiles').select('id,points').order('points', { ascending: false }),
+    ]).then(([profileResult, countyResult, stateResult]) => {
+      if (!active) return
+      const points = profileResult.data?.points || 0
+      const countyProfiles = countyResult.data || []
+      const stateProfiles = stateResult.data || []
+      const countyRank = countyProfiles.findIndex((profile) => profile.id === userId)
+      const stateRank = stateProfiles.findIndex((profile) => profile.id === userId)
+      setEngagement({
+        points,
+        countyRank: countyRank >= 0 ? countyRank + 1 : null,
+        stateRank: stateRank >= 0 ? stateRank + 1 : null,
+      })
+    }).catch(() => {
+      if (active) setEngagement({ points: 0, countyRank: null, stateRank: null })
+    })
+
+    return () => {
+      active = false
+    }
+  }, [county, userId])
 
   const loadIssues = async () => {
     setLoading(true)
@@ -161,6 +212,17 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
     }
   }
 
+  const logEngagementMetric = async (action: 'education' | 'share' | 'referral') => {
+    if (!userId) return
+    try {
+      await submitAction({ action, metadata: { source: 'voter_issue_hub' } })
+      const labels = { education: 'Education completed', share: 'Issue shared', referral: 'Referral logged' }
+      setStatus(`${labels[action]} and points added`)
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to log metric')
+    }
+  }
+
   const rankedCount = Object.keys(priorities).length
 
   return (
@@ -176,6 +238,60 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       {status && (
         <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-sm font-bold text-amber-100">
           {status}
+        </div>
+      )}
+
+      {userId && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-4">
+          <div className="rounded-lg border border-amber-400/40 bg-amber-950/20 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Community rank</p>
+            <p className="mt-1 text-lg font-black text-white">{getEngagementRank(engagement.points).name}</p>
+            <p className="mt-1 text-xs text-slate-300">{engagement.points} points</p>
+          </div>
+          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">County rank</p>
+            <p className="mt-1 text-lg font-black text-white">
+              {engagement.countyRank ? `#${engagement.countyRank}` : 'Not ranked'}
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Georgia rank</p>
+            <p className="mt-1 text-lg font-black text-white">
+              {engagement.stateRank ? `#${engagement.stateRank}` : 'Not ranked'}
+            </p>
+          </div>
+          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Earn points</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+              Feedback +5 · Outreach +10 · Issue +10 · Rank +5 · Education +15 · Share +5 · Referral +25
+            </p>
+          </div>
+        </div>
+      )}
+
+      {userId && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => logEngagementMetric('education')}
+            className="rounded-lg border border-cyan-500/60 bg-cyan-950/30 px-3 py-2 text-xs font-bold text-cyan-100"
+          >
+            Complete education +15
+          </button>
+          <button
+            type="button"
+            onClick={() => logEngagementMetric('share')}
+            className="rounded-lg border border-green-500/60 bg-green-950/30 px-3 py-2 text-xs font-bold text-green-100"
+          >
+            Share an issue +5
+          </button>
+          <button
+            type="button"
+            onClick={() => logEngagementMetric('referral')}
+            className="rounded-lg border border-purple-500/60 bg-purple-950/30 px-3 py-2 text-xs font-bold text-purple-100"
+          >
+            Refer a voter +25
+          </button>
         </div>
       )}
 

@@ -148,6 +148,8 @@ export async function POST(request: NextRequest) {
       }).select().single()
 
       if (inserted.error) throw inserted.error
+      await supabase.rpc('increment_user_points', { user_id: user.id, points_to_add: 10 })
+      await supabase.rpc('increment_county_score', { county_name: county, score_to_add: 10 })
       return NextResponse.json({ concern: inserted.data })
     }
 
@@ -171,6 +173,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'New priorities must start at rank 1' }, { status: 400 })
       }
 
+      const isFirstRank = !existingPriority.data
+
       const result = await supabase
         .from('voter_issue_priorities')
         .upsert({
@@ -184,6 +188,10 @@ export async function POST(request: NextRequest) {
         .single()
 
       if (result.error) throw result.error
+      if (isFirstRank) {
+        await supabase.rpc('increment_user_points', { user_id: user.id, points_to_add: 5 })
+        await supabase.rpc('increment_county_score', { county_name: county, score_to_add: 5 })
+      }
       return NextResponse.json({ priority: result.data })
     }
 
@@ -240,6 +248,27 @@ export async function POST(request: NextRequest) {
       await supabase.rpc('increment_user_points', { user_id: user.id, points_to_add: points })
       await supabase.rpc('increment_county_score', { county_name: county, score_to_add: points })
       return NextResponse.json({ outreach: inserted.data })
+    }
+
+    if (body.action === 'education' || body.action === 'share' || body.action === 'referral') {
+      const pointsByAction: Record<string, number> = {
+        education: 15,
+        share: 5,
+        referral: 25,
+      }
+      const points = pointsByAction[body.action]
+      const inserted = await supabase.from('engagement_events').insert({
+        user_id: user.id,
+        county,
+        event_type: body.action,
+        points,
+        metadata: typeof body.metadata === 'object' && body.metadata ? body.metadata : {},
+      }).select().single()
+      if (inserted.error) throw inserted.error
+
+      await supabase.rpc('increment_user_points', { user_id: user.id, points_to_add: points })
+      await supabase.rpc('increment_county_score', { county_name: county, score_to_add: points })
+      return NextResponse.json({ engagement: inserted.data })
     }
 
     return NextResponse.json({ error: 'Unsupported action' }, { status: 400 })

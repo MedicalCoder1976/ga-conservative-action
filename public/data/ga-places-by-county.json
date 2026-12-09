@@ -1,0 +1,3608 @@
+{
+  "source": "2024 US Census Gazetteer Georgia places",
+  "placesByCounty": {
+    "Haralson": [
+      {
+        "name": "Bremen",
+        "lat": 33.710765,
+        "lng": -85.151897
+      },
+      {
+        "name": "Buchanan",
+        "lat": 33.80053,
+        "lng": -85.179809
+      },
+      {
+        "name": "Tallapoosa",
+        "lat": 33.736656,
+        "lng": -85.287358
+      },
+      {
+        "name": "Waco",
+        "lat": 33.7026,
+        "lng": -85.189244
+      }
+    ],
+    "Bleckley": [
+      {
+        "name": "Cochran",
+        "lat": 32.388057,
+        "lng": -83.350427
+      }
+    ],
+    "Sumter": [
+      {
+        "name": "Americus",
+        "lat": 32.074377,
+        "lng": -84.222829
+      },
+      {
+        "name": "Andersonville",
+        "lat": 32.197435,
+        "lng": -84.145565
+      },
+      {
+        "name": "De Soto",
+        "lat": 31.95479,
+        "lng": -84.063639
+      },
+      {
+        "name": "Leslie",
+        "lat": 31.954796,
+        "lng": -84.087093
+      },
+      {
+        "name": "Plains",
+        "lat": 32.03307,
+        "lng": -84.394526
+      }
+    ],
+    "Meriwether": [
+      {
+        "name": "Gay",
+        "lat": 33.095757,
+        "lng": -84.579365
+      },
+      {
+        "name": "Greenville",
+        "lat": 33.030929,
+        "lng": -84.716331
+      },
+      {
+        "name": "Lone Oak",
+        "lat": 33.172352,
+        "lng": -84.817331
+      },
+      {
+        "name": "Luthersville",
+        "lat": 33.209626,
+        "lng": -84.744302
+      },
+      {
+        "name": "Manchester",
+        "lat": 32.859057,
+        "lng": -84.634374
+      },
+      {
+        "name": "Warm Springs",
+        "lat": 32.887196,
+        "lng": -84.678624
+      },
+      {
+        "name": "Woodbury",
+        "lat": 32.985218,
+        "lng": -84.582015
+      }
+    ],
+    "Douglas": [
+      {
+        "name": "Douglasville",
+        "lat": 33.73678,
+        "lng": -84.701074
+      },
+      {
+        "name": "Fairplay",
+        "lat": 33.618204,
+        "lng": -84.862363
+      },
+      {
+        "name": "Lithia Springs",
+        "lat": 33.782487,
+        "lng": -84.648488
+      }
+    ],
+    "Coweta": [
+      {
+        "name": "East Newnan",
+        "lat": 33.345796,
+        "lng": -84.776725
+      },
+      {
+        "name": "Grantville",
+        "lat": 33.237148,
+        "lng": -84.830098
+      },
+      {
+        "name": "Haralson",
+        "lat": 33.22935,
+        "lng": -84.56871
+      },
+      {
+        "name": "Moreland",
+        "lat": 33.286361,
+        "lng": -84.769581
+      },
+      {
+        "name": "Newnan",
+        "lat": 33.375833,
+        "lng": -84.777324
+      },
+      {
+        "name": "Senoia",
+        "lat": 33.307664,
+        "lng": -84.554759
+      },
+      {
+        "name": "Sharpsburg",
+        "lat": 33.337111,
+        "lng": -84.650911
+      },
+      {
+        "name": "Turin",
+        "lat": 33.322977,
+        "lng": -84.638692
+      }
+    ],
+    "Clarke": [
+      {
+        "name": "Athens-Clarke County unified government (balance)",
+        "lat": 33.949597,
+        "lng": -83.370088
+      },
+      {
+        "name": "Winterville",
+        "lat": 33.966635,
+        "lng": -83.281558
+      }
+    ],
+    "Bartow": [
+      {
+        "name": "Adairsville",
+        "lat": 34.370846,
+        "lng": -84.921192
+      },
+      {
+        "name": "Cartersville",
+        "lat": 34.164579,
+        "lng": -84.801704
+      },
+      {
+        "name": "Emerson",
+        "lat": 34.131182,
+        "lng": -84.745362
+      },
+      {
+        "name": "Euharlee",
+        "lat": 34.143586,
+        "lng": -84.932752
+      },
+      {
+        "name": "Kingston",
+        "lat": 34.231972,
+        "lng": -84.944493
+      },
+      {
+        "name": "Taylorsville",
+        "lat": 34.085129,
+        "lng": -84.985629
+      },
+      {
+        "name": "White",
+        "lat": 34.282234,
+        "lng": -84.748028
+      }
+    ],
+    "Decatur": [
+      {
+        "name": "Attapulgus",
+        "lat": 30.74949,
+        "lng": -84.483886
+      },
+      {
+        "name": "Bainbridge",
+        "lat": 30.906213,
+        "lng": -84.572652
+      },
+      {
+        "name": "Brinson",
+        "lat": 30.978442,
+        "lng": -84.737945
+      },
+      {
+        "name": "Climax",
+        "lat": 30.875669,
+        "lng": -84.431172
+      },
+      {
+        "name": "Faceville",
+        "lat": 30.753699,
+        "lng": -84.637224
+      }
+    ],
+    "Jones": [
+      {
+        "name": "Gray",
+        "lat": 33.002021,
+        "lng": -83.540932
+      }
+    ],
+    "Tift": [
+      {
+        "name": "Omega",
+        "lat": 31.338958,
+        "lng": -83.593724
+      },
+      {
+        "name": "Phillipsburg",
+        "lat": 31.43888,
+        "lng": -83.52032
+      },
+      {
+        "name": "Tifton",
+        "lat": 31.462099,
+        "lng": -83.520499
+      },
+      {
+        "name": "Ty Ty",
+        "lat": 31.471881,
+        "lng": -83.650265
+      },
+      {
+        "name": "Unionville",
+        "lat": 31.436548,
+        "lng": -83.509063
+      }
+    ],
+    "Morgan": [
+      {
+        "name": "Bostwick",
+        "lat": 33.737696,
+        "lng": -83.5139
+      },
+      {
+        "name": "Buckhead",
+        "lat": 33.568403,
+        "lng": -83.361235
+      },
+      {
+        "name": "Godfrey",
+        "lat": 33.445881,
+        "lng": -83.500625
+      },
+      {
+        "name": "Madison",
+        "lat": 33.579038,
+        "lng": -83.475971
+      },
+      {
+        "name": "Rutledge",
+        "lat": 33.625657,
+        "lng": -83.60969
+      }
+    ],
+    "Barrow": [
+      {
+        "name": "Auburn",
+        "lat": 34.015186,
+        "lng": -83.833741
+      },
+      {
+        "name": "Bethlehem",
+        "lat": 33.937948,
+        "lng": -83.709982
+      },
+      {
+        "name": "Braselton",
+        "lat": 34.107616,
+        "lng": -83.812908
+      },
+      {
+        "name": "Carl",
+        "lat": 34.002952,
+        "lng": -83.814032
+      },
+      {
+        "name": "Russell",
+        "lat": 33.979,
+        "lng": -83.69227
+      },
+      {
+        "name": "Statham",
+        "lat": 33.962774,
+        "lng": -83.603753
+      },
+      {
+        "name": "Winder",
+        "lat": 33.991568,
+        "lng": -83.723554
+      }
+    ],
+    "Calhoun": [
+      {
+        "name": "Arlington",
+        "lat": 31.437527,
+        "lng": -84.729234
+      },
+      {
+        "name": "Edison",
+        "lat": 31.560812,
+        "lng": -84.737402
+      },
+      {
+        "name": "Leary",
+        "lat": 31.485084,
+        "lng": -84.512474
+      },
+      {
+        "name": "Morgan",
+        "lat": 31.538097,
+        "lng": -84.603238
+      }
+    ],
+    "Madison": [
+      {
+        "name": "Carlton",
+        "lat": 34.040877,
+        "lng": -83.042506
+      },
+      {
+        "name": "Colbert",
+        "lat": 34.037244,
+        "lng": -83.213102
+      },
+      {
+        "name": "Comer",
+        "lat": 34.062462,
+        "lng": -83.12732
+      },
+      {
+        "name": "Danielsville",
+        "lat": 34.125601,
+        "lng": -83.21615
+      },
+      {
+        "name": "Hull",
+        "lat": 34.017611,
+        "lng": -83.293647
+      },
+      {
+        "name": "Ila",
+        "lat": 34.173667,
+        "lng": -83.293109
+      }
+    ],
+    "Dooly": [
+      {
+        "name": "Byromville",
+        "lat": 32.201633,
+        "lng": -83.907239
+      },
+      {
+        "name": "Dooling",
+        "lat": 32.229976,
+        "lng": -83.928924
+      },
+      {
+        "name": "Lilly",
+        "lat": 32.146535,
+        "lng": -83.877464
+      },
+      {
+        "name": "Pinehurst",
+        "lat": 32.196212,
+        "lng": -83.759519
+      },
+      {
+        "name": "Unadilla",
+        "lat": 32.257284,
+        "lng": -83.735898
+      },
+      {
+        "name": "Vienna",
+        "lat": 32.092747,
+        "lng": -83.786839
+      }
+    ],
+    "McDuffie": [
+      {
+        "name": "Dearing",
+        "lat": 33.415187,
+        "lng": -82.386483
+      },
+      {
+        "name": "Thomson",
+        "lat": 33.46927,
+        "lng": -82.495116
+      }
+    ],
+    "Grady": [
+      {
+        "name": "Cairo",
+        "lat": 30.879229,
+        "lng": -84.205505
+      },
+      {
+        "name": "Calvary",
+        "lat": 30.718312,
+        "lng": -84.357079
+      },
+      {
+        "name": "Whigham",
+        "lat": 30.883895,
+        "lng": -84.327368
+      }
+    ],
+    "Fannin": [
+      {
+        "name": "Blue Ridge",
+        "lat": 34.866491,
+        "lng": -84.321858
+      },
+      {
+        "name": "Epworth",
+        "lat": 34.951032,
+        "lng": -84.380788
+      },
+      {
+        "name": "McCaysville",
+        "lat": 34.981962,
+        "lng": -84.371188
+      },
+      {
+        "name": "Mineral Bluff",
+        "lat": 34.914151,
+        "lng": -84.277608
+      },
+      {
+        "name": "Morganton",
+        "lat": 34.875049,
+        "lng": -84.244266
+      }
+    ],
+    "Bibb": [
+      {
+        "name": "Macon-Bibb County",
+        "lat": 32.80899,
+        "lng": -83.69406
+      }
+    ],
+    "Pulaski": [
+      {
+        "name": "Hawkinsville",
+        "lat": 32.301182,
+        "lng": -83.478856
+      }
+    ],
+    "Butts": [
+      {
+        "name": "Flovilla",
+        "lat": 33.252406,
+        "lng": -83.902902
+      },
+      {
+        "name": "Jackson",
+        "lat": 33.292359,
+        "lng": -83.967846
+      },
+      {
+        "name": "Jenkinsburg",
+        "lat": 33.320579,
+        "lng": -84.037313
+      }
+    ],
+    "Lamar": [
+      {
+        "name": "Aldora",
+        "lat": 33.050363,
+        "lng": -84.177608
+      },
+      {
+        "name": "Barnesville",
+        "lat": 33.048653,
+        "lng": -84.149284
+      },
+      {
+        "name": "Milner",
+        "lat": 33.116066,
+        "lng": -84.187681
+      }
+    ],
+    "Evans": [
+      {
+        "name": "Bellville",
+        "lat": 32.155023,
+        "lng": -81.978229
+      },
+      {
+        "name": "Claxton",
+        "lat": 32.162075,
+        "lng": -81.909659
+      },
+      {
+        "name": "Daisy",
+        "lat": 32.150957,
+        "lng": -81.835957
+      },
+      {
+        "name": "Hagan",
+        "lat": 32.15306,
+        "lng": -81.92992
+      }
+    ],
+    "Atkinson": [
+      {
+        "name": "Axson",
+        "lat": 31.279937,
+        "lng": -82.727148
+      },
+      {
+        "name": "Pearson",
+        "lat": 31.29721,
+        "lng": -82.853957
+      },
+      {
+        "name": "Willacoochee",
+        "lat": 31.335094,
+        "lng": -83.044003
+      }
+    ],
+    "Miller": [
+      {
+        "name": "Boykin",
+        "lat": 31.100329,
+        "lng": -84.684027
+      },
+      {
+        "name": "Colquitt",
+        "lat": 31.173215,
+        "lng": -84.732379
+      }
+    ],
+    "Crisp": [
+      {
+        "name": "Arabi",
+        "lat": 31.819358,
+        "lng": -83.719208
+      },
+      {
+        "name": "Cordele",
+        "lat": 31.95609,
+        "lng": -83.770077
+      },
+      {
+        "name": "Wenona",
+        "lat": 31.910941,
+        "lng": -83.751066
+      }
+    ],
+    "Coffee": [
+      {
+        "name": "Ambrose",
+        "lat": 31.595145,
+        "lng": -83.014895
+      },
+      {
+        "name": "Broxton",
+        "lat": 31.625133,
+        "lng": -82.887468
+      },
+      {
+        "name": "Douglas",
+        "lat": 31.506114,
+        "lng": -82.854335
+      },
+      {
+        "name": "Nicholls",
+        "lat": 31.520425,
+        "lng": -82.638096
+      }
+    ],
+    "Ben Hill": [
+      {
+        "name": "Fitzgerald",
+        "lat": 31.713043,
+        "lng": -83.252214
+      }
+    ],
+    "Chattahoochee": [
+      {
+        "name": "Cusseta-Chattahoochee County unified government",
+        "lat": 32.347445,
+        "lng": -84.788021
+      }
+    ],
+    "Heard": [
+      {
+        "name": "Centralhatchee",
+        "lat": 33.368898,
+        "lng": -85.103722
+      },
+      {
+        "name": "Ephesus",
+        "lat": 33.406937,
+        "lng": -85.256762
+      },
+      {
+        "name": "Franklin",
+        "lat": 33.279834,
+        "lng": -85.098636
+      },
+      {
+        "name": "Glenn",
+        "lat": 33.147692,
+        "lng": -85.214018
+      }
+    ],
+    "Newton": [
+      {
+        "name": "Covington",
+        "lat": 33.605439,
+        "lng": -83.846634
+      },
+      {
+        "name": "Mansfield",
+        "lat": 33.517437,
+        "lng": -83.734613
+      },
+      {
+        "name": "Newborn",
+        "lat": 33.516081,
+        "lng": -83.695737
+      },
+      {
+        "name": "Oxford",
+        "lat": 33.628385,
+        "lng": -83.872326
+      },
+      {
+        "name": "Porterdale",
+        "lat": 33.573706,
+        "lng": -83.894787
+      }
+    ],
+    "DeKalb": [
+      {
+        "name": "Avondale Estates",
+        "lat": 33.768731,
+        "lng": -84.264735
+      },
+      {
+        "name": "Belvedere Park",
+        "lat": 33.748855,
+        "lng": -84.259773
+      },
+      {
+        "name": "Brookhaven",
+        "lat": 33.863131,
+        "lng": -84.337476
+      },
+      {
+        "name": "Candler-McAfee",
+        "lat": 33.726222,
+        "lng": -84.270852
+      },
+      {
+        "name": "Chamblee",
+        "lat": 33.881134,
+        "lng": -84.301654
+      },
+      {
+        "name": "Clarkston",
+        "lat": 33.813489,
+        "lng": -84.24185
+      },
+      {
+        "name": "Decatur",
+        "lat": 33.771067,
+        "lng": -84.295784
+      },
+      {
+        "name": "Doraville",
+        "lat": 33.908341,
+        "lng": -84.269876
+      },
+      {
+        "name": "Druid Hills",
+        "lat": 33.78415,
+        "lng": -84.329213
+      },
+      {
+        "name": "Dunwoody",
+        "lat": 33.941387,
+        "lng": -84.312701
+      },
+      {
+        "name": "Gresham Park",
+        "lat": 33.707017,
+        "lng": -84.311976
+      },
+      {
+        "name": "Lithonia",
+        "lat": 33.712954,
+        "lng": -84.1062
+      }
+    ],
+    "White": [
+      {
+        "name": "Cleveland",
+        "lat": 34.59704,
+        "lng": -83.760707
+      },
+      {
+        "name": "Helen",
+        "lat": 34.708395,
+        "lng": -83.727625
+      },
+      {
+        "name": "Sautee-Nacoochee",
+        "lat": 34.688809,
+        "lng": -83.683078
+      },
+      {
+        "name": "Yonah",
+        "lat": 34.644182,
+        "lng": -83.743
+      }
+    ],
+    "Floyd": [
+      {
+        "name": "Berry College",
+        "lat": 34.291044,
+        "lng": -85.187766
+      },
+      {
+        "name": "Cave Spring",
+        "lat": 34.108585,
+        "lng": -85.339711
+      },
+      {
+        "name": "Lindale",
+        "lat": 34.187692,
+        "lng": -85.180719
+      },
+      {
+        "name": "Rome",
+        "lat": 34.266133,
+        "lng": -85.186052
+      },
+      {
+        "name": "Shannon",
+        "lat": 34.340318,
+        "lng": -85.084083
+      }
+    ],
+    "Murray": [
+      {
+        "name": "Chatsworth",
+        "lat": 34.781091,
+        "lng": -84.782472
+      },
+      {
+        "name": "Eton",
+        "lat": 34.828151,
+        "lng": -84.767837
+      }
+    ],
+    "Walker": [
+      {
+        "name": "Chattanooga Valley",
+        "lat": 34.924114,
+        "lng": -85.343119
+      },
+      {
+        "name": "Chickamauga",
+        "lat": 34.877467,
+        "lng": -85.28835
+      },
+      {
+        "name": "Fairview",
+        "lat": 34.929532,
+        "lng": -85.294037
+      },
+      {
+        "name": "LaFayette",
+        "lat": 34.708848,
+        "lng": -85.281494
+      },
+      {
+        "name": "Lookout Mountain",
+        "lat": 34.966503,
+        "lng": -85.361889
+      },
+      {
+        "name": "Rock Spring",
+        "lat": 34.81467,
+        "lng": -85.238869
+      },
+      {
+        "name": "Rossville",
+        "lat": 34.975773,
+        "lng": -85.289568
+      }
+    ],
+    "Liberty": [
+      {
+        "name": "Allenhurst",
+        "lat": 31.779893,
+        "lng": -81.611312
+      },
+      {
+        "name": "Flemington",
+        "lat": 31.8494,
+        "lng": -81.561151
+      },
+      {
+        "name": "Fort Stewart",
+        "lat": 31.881168,
+        "lng": -81.61317
+      },
+      {
+        "name": "Gumbranch",
+        "lat": 31.836728,
+        "lng": -81.683797
+      },
+      {
+        "name": "Hinesville",
+        "lat": 31.826702,
+        "lng": -81.615773
+      },
+      {
+        "name": "Midway",
+        "lat": 31.801003,
+        "lng": -81.416664
+      },
+      {
+        "name": "Riceboro",
+        "lat": 31.724439,
+        "lng": -81.442341
+      },
+      {
+        "name": "Walthourville",
+        "lat": 31.771984,
+        "lng": -81.620943
+      }
+    ],
+    "Jeff Davis": [
+      {
+        "name": "Denton",
+        "lat": 31.72013,
+        "lng": -82.692237
+      },
+      {
+        "name": "Hazlehurst",
+        "lat": 31.864128,
+        "lng": -82.599276
+      },
+      {
+        "name": "Satilla",
+        "lat": 31.791866,
+        "lng": -82.559167
+      }
+    ],
+    "Emanuel": [
+      {
+        "name": "Canoochee",
+        "lat": 32.685397,
+        "lng": -82.173608
+      },
+      {
+        "name": "Garfield",
+        "lat": 32.649211,
+        "lng": -82.097291
+      },
+      {
+        "name": "Norristown",
+        "lat": 32.50704,
+        "lng": -82.498626
+      },
+      {
+        "name": "Nunez",
+        "lat": 32.491954,
+        "lng": -82.346687
+      },
+      {
+        "name": "Oak Park",
+        "lat": 32.364413,
+        "lng": -82.324015
+      },
+      {
+        "name": "Stillmore",
+        "lat": 32.441609,
+        "lng": -82.214484
+      },
+      {
+        "name": "Summertown",
+        "lat": 32.745239,
+        "lng": -82.276859
+      },
+      {
+        "name": "Swainsboro",
+        "lat": 32.585588,
+        "lng": -82.334784
+      },
+      {
+        "name": "Twin City",
+        "lat": 32.582227,
+        "lng": -82.159379
+      }
+    ],
+    "Glynn": [
+      {
+        "name": "Brunswick",
+        "lat": 31.136149,
+        "lng": -81.466936
+      },
+      {
+        "name": "Country Club Estates",
+        "lat": 31.207037,
+        "lng": -81.4627
+      },
+      {
+        "name": "Dock Junction",
+        "lat": 31.201405,
+        "lng": -81.515652
+      },
+      {
+        "name": "Everett",
+        "lat": 31.39762,
+        "lng": -81.63704
+      },
+      {
+        "name": "Jekyll Island",
+        "lat": 31.06371,
+        "lng": -81.41873
+      },
+      {
+        "name": "St. Simons",
+        "lat": 31.180149,
+        "lng": -81.385377
+      },
+      {
+        "name": "Sterling",
+        "lat": 31.262153,
+        "lng": -81.553083
+      }
+    ],
+    "Charlton": [
+      {
+        "name": "Folkston",
+        "lat": 30.839068,
+        "lng": -82.007342
+      },
+      {
+        "name": "Homeland",
+        "lat": 30.860145,
+        "lng": -82.020802
+      }
+    ],
+    "Appling": [
+      {
+        "name": "Baxley",
+        "lat": 31.764753,
+        "lng": -82.349254
+      },
+      {
+        "name": "Graham",
+        "lat": 31.824917,
+        "lng": -82.497576
+      },
+      {
+        "name": "Surrency",
+        "lat": 31.721916,
+        "lng": -82.197823
+      }
+    ],
+    "Polk": [
+      {
+        "name": "Aragon",
+        "lat": 34.046278,
+        "lng": -85.056709
+      },
+      {
+        "name": "Cedartown",
+        "lat": 34.021749,
+        "lng": -85.247531
+      },
+      {
+        "name": "Rockmart",
+        "lat": 34.008306,
+        "lng": -85.044978
+      }
+    ],
+    "Rockdale": [
+      {
+        "name": "Conyers",
+        "lat": 33.657471,
+        "lng": -83.983814
+      },
+      {
+        "name": "Lakeview Estates",
+        "lat": 33.70498,
+        "lng": -84.037679
+      },
+      {
+        "name": "Milstead",
+        "lat": 33.687946,
+        "lng": -83.990726
+      }
+    ],
+    "Cherokee": [
+      {
+        "name": "Ball Ground",
+        "lat": 34.341708,
+        "lng": -84.366871
+      },
+      {
+        "name": "Canton",
+        "lat": 34.247201,
+        "lng": -84.490723
+      },
+      {
+        "name": "Holly Springs",
+        "lat": 34.167234,
+        "lng": -84.484469
+      },
+      {
+        "name": "Nelson",
+        "lat": 34.376518,
+        "lng": -84.369025
+      },
+      {
+        "name": "Waleska",
+        "lat": 34.316031,
+        "lng": -84.543557
+      },
+      {
+        "name": "Woodstock",
+        "lat": 34.10314,
+        "lng": -84.512997
+      }
+    ],
+    "Fulton": [
+      {
+        "name": "Alpharetta",
+        "lat": 34.070866,
+        "lng": -84.27265
+      },
+      {
+        "name": "Atlanta",
+        "lat": 33.762909,
+        "lng": -84.422675
+      },
+      {
+        "name": "Chattahoochee Hills",
+        "lat": 33.581071,
+        "lng": -84.745886
+      },
+      {
+        "name": "College Park",
+        "lat": 33.64145,
+        "lng": -84.463489
+      },
+      {
+        "name": "East Point",
+        "lat": 33.67112,
+        "lng": -84.473429
+      },
+      {
+        "name": "Fairburn",
+        "lat": 33.547798,
+        "lng": -84.587265
+      },
+      {
+        "name": "Hapeville",
+        "lat": 33.660865,
+        "lng": -84.409413
+      },
+      {
+        "name": "Johns Creek",
+        "lat": 34.032739,
+        "lng": -84.203848
+      },
+      {
+        "name": "Milton",
+        "lat": 34.144325,
+        "lng": -84.314188
+      },
+      {
+        "name": "Mountain Park",
+        "lat": 34.083035,
+        "lng": -84.413635
+      },
+      {
+        "name": "Palmetto",
+        "lat": 33.536038,
+        "lng": -84.673791
+      },
+      {
+        "name": "Roswell",
+        "lat": 34.039453,
+        "lng": -84.350946
+      }
+    ],
+    "Glascock": [
+      {
+        "name": "Edge Hill",
+        "lat": 33.153421,
+        "lng": -82.624989
+      },
+      {
+        "name": "Gibson",
+        "lat": 33.231691,
+        "lng": -82.600978
+      },
+      {
+        "name": "Mitchell",
+        "lat": 33.221712,
+        "lng": -82.701246
+      }
+    ],
+    "Clayton": [
+      {
+        "name": "Bonanza",
+        "lat": 33.458867,
+        "lng": -84.337817
+      },
+      {
+        "name": "Conley",
+        "lat": 33.642273,
+        "lng": -84.334334
+      },
+      {
+        "name": "Forest Park",
+        "lat": 33.620543,
+        "lng": -84.358181
+      },
+      {
+        "name": "Irondale",
+        "lat": 33.483275,
+        "lng": -84.365512
+      },
+      {
+        "name": "Jonesboro",
+        "lat": 33.520799,
+        "lng": -84.354701
+      },
+      {
+        "name": "Lake City",
+        "lat": 33.606478,
+        "lng": -84.341204
+      },
+      {
+        "name": "Lovejoy",
+        "lat": 33.443681,
+        "lng": -84.318863
+      },
+      {
+        "name": "Morrow",
+        "lat": 33.578297,
+        "lng": -84.335554
+      },
+      {
+        "name": "Riverdale",
+        "lat": 33.563869,
+        "lng": -84.410959
+      }
+    ],
+    "Greene": [
+      {
+        "name": "Greensboro",
+        "lat": 33.563569,
+        "lng": -83.189093
+      },
+      {
+        "name": "Siloam",
+        "lat": 33.540913,
+        "lng": -83.084892
+      },
+      {
+        "name": "Union Point",
+        "lat": 33.618816,
+        "lng": -83.075036
+      },
+      {
+        "name": "White Plains",
+        "lat": 33.480313,
+        "lng": -83.036343
+      },
+      {
+        "name": "Woodville",
+        "lat": 33.665503,
+        "lng": -83.118094
+      }
+    ],
+    "Gilmer": [
+      {
+        "name": "Cherry Log",
+        "lat": 34.78509,
+        "lng": -84.381047
+      },
+      {
+        "name": "East Ellijay",
+        "lat": 34.665238,
+        "lng": -84.490763
+      },
+      {
+        "name": "Ellijay",
+        "lat": 34.691438,
+        "lng": -84.48349
+      }
+    ],
+    "Ware": [
+      {
+        "name": "Deenwood",
+        "lat": 31.246823,
+        "lng": -82.365728
+      },
+      {
+        "name": "Dixie Union",
+        "lat": 31.346404,
+        "lng": -82.4603
+      },
+      {
+        "name": "Manor",
+        "lat": 31.103071,
+        "lng": -82.566706
+      },
+      {
+        "name": "Millwood",
+        "lat": 31.265395,
+        "lng": -82.657199
+      },
+      {
+        "name": "Sunnyside",
+        "lat": 31.239489,
+        "lng": -82.341783
+      },
+      {
+        "name": "Waresboro",
+        "lat": 31.247501,
+        "lng": -82.472031
+      },
+      {
+        "name": "Waycross",
+        "lat": 31.211006,
+        "lng": -82.357658
+      }
+    ],
+    "Hart": [
+      {
+        "name": "Bowersville",
+        "lat": 34.374712,
+        "lng": -83.083893
+      },
+      {
+        "name": "Eagle Grove",
+        "lat": 34.285577,
+        "lng": -83.000722
+      },
+      {
+        "name": "Hartwell",
+        "lat": 34.349645,
+        "lng": -82.92802
+      },
+      {
+        "name": "Reed Creek",
+        "lat": 34.440925,
+        "lng": -82.913683
+      }
+    ],
+    "Pike": [
+      {
+        "name": "Concord",
+        "lat": 33.092129,
+        "lng": -84.438844
+      },
+      {
+        "name": "Hilltop",
+        "lat": 33.108235,
+        "lng": -84.437141
+      },
+      {
+        "name": "Meansville",
+        "lat": 33.051449,
+        "lng": -84.310459
+      },
+      {
+        "name": "Molena",
+        "lat": 33.014084,
+        "lng": -84.507063
+      },
+      {
+        "name": "Williamson",
+        "lat": 33.178274,
+        "lng": -84.357575
+      },
+      {
+        "name": "Zebulon",
+        "lat": 33.090996,
+        "lng": -84.339467
+      }
+    ],
+    "Pickens": [
+      {
+        "name": "Jasper",
+        "lat": 34.466199,
+        "lng": -84.435863
+      },
+      {
+        "name": "Talking Rock",
+        "lat": 34.529219,
+        "lng": -84.491954
+      }
+    ],
+    "Hancock": [
+      {
+        "name": "Sparta",
+        "lat": 33.277912,
+        "lng": -82.969815
+      }
+    ],
+    "Webster": [
+      {
+        "name": "Webster County unified government",
+        "lat": 32.046691,
+        "lng": -84.553828
+      }
+    ],
+    "Echols": [
+      {
+        "name": "Echols County consolidated government",
+        "lat": 30.714008,
+        "lng": -82.897376
+      }
+    ],
+    "Whitfield": [
+      {
+        "name": "Cohutta",
+        "lat": 34.955252,
+        "lng": -84.967153
+      },
+      {
+        "name": "Dalton",
+        "lat": 34.767898,
+        "lng": -84.972812
+      },
+      {
+        "name": "Tunnel Hill",
+        "lat": 34.855413,
+        "lng": -85.036778
+      },
+      {
+        "name": "Varnell",
+        "lat": 34.901575,
+        "lng": -84.965064
+      }
+    ],
+    "Baldwin": [
+      {
+        "name": "Hardwick",
+        "lat": 33.045609,
+        "lng": -83.248811
+      },
+      {
+        "name": "Milledgeville",
+        "lat": 33.087945,
+        "lng": -83.240613
+      }
+    ],
+    "Bryan": [
+      {
+        "name": "Buckhead",
+        "lat": 31.861845,
+        "lng": -81.260314
+      },
+      {
+        "name": "Pembroke",
+        "lat": 32.144525,
+        "lng": -81.616915
+      },
+      {
+        "name": "Richmond Hill",
+        "lat": 31.900191,
+        "lng": -81.310077
+      }
+    ],
+    "Thomas": [
+      {
+        "name": "Boston",
+        "lat": 30.791186,
+        "lng": -83.789369
+      },
+      {
+        "name": "Coolidge",
+        "lat": 31.010769,
+        "lng": -83.866476
+      },
+      {
+        "name": "Meigs",
+        "lat": 31.071788,
+        "lng": -84.092683
+      },
+      {
+        "name": "Ochlocknee",
+        "lat": 30.975437,
+        "lng": -84.050639
+      },
+      {
+        "name": "Pavo",
+        "lat": 30.95937,
+        "lng": -83.739334
+      },
+      {
+        "name": "Thomasville",
+        "lat": 30.839422,
+        "lng": -83.978781
+      }
+    ],
+    "Early": [
+      {
+        "name": "Blakely",
+        "lat": 31.380937,
+        "lng": -84.927062
+      },
+      {
+        "name": "Cedar Springs",
+        "lat": 31.187305,
+        "lng": -85.032441
+      },
+      {
+        "name": "Damascus",
+        "lat": 31.298515,
+        "lng": -84.717195
+      },
+      {
+        "name": "Jakin",
+        "lat": 31.090055,
+        "lng": -84.982261
+      }
+    ],
+    "Clinch": [
+      {
+        "name": "Argyle",
+        "lat": 31.073214,
+        "lng": -82.648875
+      },
+      {
+        "name": "Cogdell",
+        "lat": 31.166264,
+        "lng": -82.721638
+      },
+      {
+        "name": "Du Pont",
+        "lat": 30.989096,
+        "lng": -82.869085
+      },
+      {
+        "name": "Fargo",
+        "lat": 30.686878,
+        "lng": -82.571448
+      },
+      {
+        "name": "Homerville",
+        "lat": 31.038226,
+        "lng": -82.742081
+      }
+    ],
+    "Macon": [
+      {
+        "name": "Ideal",
+        "lat": 32.372878,
+        "lng": -84.189014
+      },
+      {
+        "name": "Marshallville",
+        "lat": 32.458561,
+        "lng": -83.939762
+      },
+      {
+        "name": "Montezuma",
+        "lat": 32.297239,
+        "lng": -84.019058
+      },
+      {
+        "name": "Oglethorpe",
+        "lat": 32.293176,
+        "lng": -84.062807
+      }
+    ],
+    "Baker": [
+      {
+        "name": "Newton",
+        "lat": 31.316751,
+        "lng": -84.339469
+      }
+    ],
+    "Dade": [
+      {
+        "name": "New England",
+        "lat": 34.918034,
+        "lng": -85.481375
+      },
+      {
+        "name": "Trenton",
+        "lat": 34.874147,
+        "lng": -85.50965
+      },
+      {
+        "name": "West Brow",
+        "lat": 34.914816,
+        "lng": -85.418583
+      },
+      {
+        "name": "Wildwood",
+        "lat": 34.966937,
+        "lng": -85.421501
+      }
+    ],
+    "Dougherty": [
+      {
+        "name": "Albany",
+        "lat": 31.578117,
+        "lng": -84.176224
+      },
+      {
+        "name": "Putney",
+        "lat": 31.474745,
+        "lng": -84.105241
+      }
+    ],
+    "Mitchell": [
+      {
+        "name": "Baconton",
+        "lat": 31.380379,
+        "lng": -84.159185
+      },
+      {
+        "name": "Camilla",
+        "lat": 31.234057,
+        "lng": -84.209563
+      },
+      {
+        "name": "Pelham",
+        "lat": 31.126639,
+        "lng": -84.151459
+      },
+      {
+        "name": "Sale City",
+        "lat": 31.262925,
+        "lng": -84.020816
+      }
+    ],
+    "Seminole": [
+      {
+        "name": "Donalsonville",
+        "lat": 31.039691,
+        "lng": -84.878424
+      },
+      {
+        "name": "Iron City",
+        "lat": 31.013583,
+        "lng": -84.813313
+      }
+    ],
+    "Schley": [
+      {
+        "name": "Ellaville",
+        "lat": 32.237662,
+        "lng": -84.309114
+      }
+    ],
+    "Henry": [
+      {
+        "name": "Hampton",
+        "lat": 33.377704,
+        "lng": -84.298974
+      },
+      {
+        "name": "Heron Bay",
+        "lat": 33.339043,
+        "lng": -84.192162
+      },
+      {
+        "name": "Locust Grove",
+        "lat": 33.348125,
+        "lng": -84.102546
+      },
+      {
+        "name": "McDonough",
+        "lat": 33.442222,
+        "lng": -84.150963
+      },
+      {
+        "name": "Stockbridge",
+        "lat": 33.530019,
+        "lng": -84.234275
+      }
+    ],
+    "Taylor": [
+      {
+        "name": "Butler",
+        "lat": 32.557194,
+        "lng": -84.23733
+      },
+      {
+        "name": "Howard",
+        "lat": 32.604098,
+        "lng": -84.379104
+      },
+      {
+        "name": "Reynolds",
+        "lat": 32.560478,
+        "lng": -84.094363
+      }
+    ],
+    "Burke": [
+      {
+        "name": "Girard",
+        "lat": 33.033888,
+        "lng": -81.715514
+      },
+      {
+        "name": "Gough",
+        "lat": 33.084105,
+        "lng": -82.231332
+      },
+      {
+        "name": "Keysville",
+        "lat": 33.236189,
+        "lng": -82.229326
+      },
+      {
+        "name": "Midville",
+        "lat": 32.821272,
+        "lng": -82.235266
+      },
+      {
+        "name": "Sardis",
+        "lat": 32.975073,
+        "lng": -81.76151
+      },
+      {
+        "name": "Vidette",
+        "lat": 33.036123,
+        "lng": -82.244029
+      },
+      {
+        "name": "Waynesboro",
+        "lat": 33.091279,
+        "lng": -82.01429
+      }
+    ],
+    "Union": [
+      {
+        "name": "Blairsville",
+        "lat": 34.877011,
+        "lng": -83.952005
+      }
+    ],
+    "Upson": [
+      {
+        "name": "Hannahs Mill",
+        "lat": 32.937302,
+        "lng": -84.340945
+      },
+      {
+        "name": "Lincoln Park",
+        "lat": 32.867381,
+        "lng": -84.335599
+      },
+      {
+        "name": "Salem",
+        "lat": 32.758587,
+        "lng": -84.193624
+      },
+      {
+        "name": "Sunset Village",
+        "lat": 32.891774,
+        "lng": -84.409712
+      },
+      {
+        "name": "The Rock",
+        "lat": 32.960715,
+        "lng": -84.239175
+      },
+      {
+        "name": "Thomaston",
+        "lat": 32.891673,
+        "lng": -84.326691
+      },
+      {
+        "name": "Yatesville",
+        "lat": 32.913002,
+        "lng": -84.141314
+      }
+    ],
+    "Walton": [
+      {
+        "name": "Between",
+        "lat": 33.817668,
+        "lng": -83.801104
+      },
+      {
+        "name": "Good Hope",
+        "lat": 33.790066,
+        "lng": -83.617447
+      },
+      {
+        "name": "Jersey",
+        "lat": 33.71689,
+        "lng": -83.804251
+      },
+      {
+        "name": "Loganville",
+        "lat": 33.836502,
+        "lng": -83.896135
+      },
+      {
+        "name": "Monroe",
+        "lat": 33.797481,
+        "lng": -83.718728
+      },
+      {
+        "name": "Social Circle",
+        "lat": 33.646139,
+        "lng": -83.712782
+      },
+      {
+        "name": "Walnut Grove",
+        "lat": 33.74786,
+        "lng": -83.849962
+      }
+    ],
+    "Washington": [
+      {
+        "name": "Davisboro",
+        "lat": 32.981412,
+        "lng": -82.603571
+      },
+      {
+        "name": "Deepstep",
+        "lat": 33.016694,
+        "lng": -82.972506
+      },
+      {
+        "name": "Harrison",
+        "lat": 32.82639,
+        "lng": -82.72594
+      },
+      {
+        "name": "Oconee",
+        "lat": 32.853627,
+        "lng": -82.959356
+      },
+      {
+        "name": "Riddleville",
+        "lat": 32.902739,
+        "lng": -82.664984
+      },
+      {
+        "name": "Sandersville",
+        "lat": 32.981794,
+        "lng": -82.80513
+      },
+      {
+        "name": "Tennille",
+        "lat": 32.936618,
+        "lng": -82.812071
+      },
+      {
+        "name": "Warthen",
+        "lat": 33.094754,
+        "lng": -82.804922
+      }
+    ],
+    "Wayne": [
+      {
+        "name": "Gardi",
+        "lat": 31.541783,
+        "lng": -81.799535
+      },
+      {
+        "name": "Jesup",
+        "lat": 31.594574,
+        "lng": -81.895699
+      },
+      {
+        "name": "Odum",
+        "lat": 31.67186,
+        "lng": -82.024183
+      },
+      {
+        "name": "Screven",
+        "lat": 31.484153,
+        "lng": -82.016879
+      }
+    ],
+    "Berrien": [
+      {
+        "name": "Alapaha",
+        "lat": 31.383138,
+        "lng": -83.223706
+      },
+      {
+        "name": "Enigma",
+        "lat": 31.401295,
+        "lng": -83.319875
+      },
+      {
+        "name": "Nashville",
+        "lat": 31.205697,
+        "lng": -83.246388
+      },
+      {
+        "name": "Ray City",
+        "lat": 31.072762,
+        "lng": -83.190091
+      }
+    ],
+    "Wheeler": [
+      {
+        "name": "Alamo",
+        "lat": 32.147606,
+        "lng": -82.779772
+      },
+      {
+        "name": "Glenwood",
+        "lat": 32.180301,
+        "lng": -82.670836
+      }
+    ],
+    "Columbia": [
+      {
+        "name": "Appling",
+        "lat": 33.570957,
+        "lng": -82.310155
+      },
+      {
+        "name": "Evans",
+        "lat": 33.567644,
+        "lng": -82.140555
+      },
+      {
+        "name": "Grovetown",
+        "lat": 33.449769,
+        "lng": -82.207966
+      },
+      {
+        "name": "Harlem",
+        "lat": 33.435349,
+        "lng": -82.316065
+      },
+      {
+        "name": "Martinez",
+        "lat": 33.520422,
+        "lng": -82.101179
+      }
+    ],
+    "Dodge": [
+      {
+        "name": "Chauncey",
+        "lat": 32.111809,
+        "lng": -83.068014
+      },
+      {
+        "name": "Chester",
+        "lat": 32.394447,
+        "lng": -83.155682
+      },
+      {
+        "name": "Eastman",
+        "lat": 32.197561,
+        "lng": -83.170658
+      },
+      {
+        "name": "Empire",
+        "lat": 32.337052,
+        "lng": -83.282965
+      },
+      {
+        "name": "Rhine",
+        "lat": 31.989315,
+        "lng": -83.200435
+      }
+    ],
+    "Gwinnett": [
+      {
+        "name": "Berkeley Lake",
+        "lat": 33.981438,
+        "lng": -84.185589
+      },
+      {
+        "name": "Buford",
+        "lat": 34.118562,
+        "lng": -83.98861
+      },
+      {
+        "name": "Dacula",
+        "lat": 33.981967,
+        "lng": -83.90108
+      },
+      {
+        "name": "Duluth",
+        "lat": 34.001517,
+        "lng": -84.150464
+      },
+      {
+        "name": "Grayson",
+        "lat": 33.890751,
+        "lng": -83.958148
+      },
+      {
+        "name": "Lawrenceville",
+        "lat": 33.952875,
+        "lng": -83.992231
+      },
+      {
+        "name": "Lilburn",
+        "lat": 33.89064,
+        "lng": -84.136872
+      },
+      {
+        "name": "Mountain Park",
+        "lat": 33.846683,
+        "lng": -84.132156
+      },
+      {
+        "name": "Norcross",
+        "lat": 33.937394,
+        "lng": -84.205634
+      },
+      {
+        "name": "Peachtree Corners",
+        "lat": 33.96715,
+        "lng": -84.232328
+      },
+      {
+        "name": "Snellville",
+        "lat": 33.860224,
+        "lng": -84.006295
+      },
+      {
+        "name": "Sugar Hill",
+        "lat": 34.085962,
+        "lng": -84.03397
+      }
+    ],
+    "Dawson": [
+      {
+        "name": "Dawsonville",
+        "lat": 34.433651,
+        "lng": -84.124449
+      }
+    ],
+    "Johnson": [
+      {
+        "name": "Adrian",
+        "lat": 32.529951,
+        "lng": -82.591509
+      },
+      {
+        "name": "Kite",
+        "lat": 32.691524,
+        "lng": -82.512435
+      },
+      {
+        "name": "Wrightsville",
+        "lat": 32.726812,
+        "lng": -82.719072
+      }
+    ],
+    "Jefferson": [
+      {
+        "name": "Avera",
+        "lat": 33.193423,
+        "lng": -82.528732
+      },
+      {
+        "name": "Bartow",
+        "lat": 32.881217,
+        "lng": -82.472328
+      },
+      {
+        "name": "Louisville",
+        "lat": 32.992865,
+        "lng": -82.397188
+      },
+      {
+        "name": "Matthews",
+        "lat": 33.21933,
+        "lng": -82.301659
+      },
+      {
+        "name": "Stapleton",
+        "lat": 33.216889,
+        "lng": -82.467241
+      },
+      {
+        "name": "Wadley",
+        "lat": 32.86479,
+        "lng": -82.402802
+      },
+      {
+        "name": "Wrens",
+        "lat": 33.207434,
+        "lng": -82.387583
+      }
+    ],
+    "Effingham": [
+      {
+        "name": "Guyton",
+        "lat": 32.33227,
+        "lng": -81.390385
+      },
+      {
+        "name": "Rincon",
+        "lat": 32.29469,
+        "lng": -81.235348
+      },
+      {
+        "name": "Springfield",
+        "lat": 32.372159,
+        "lng": -81.315291
+      }
+    ],
+    "Lanier": [
+      {
+        "name": "Lakeland",
+        "lat": 31.040817,
+        "lng": -83.07473
+      },
+      {
+        "name": "Stockton",
+        "lat": 30.946423,
+        "lng": -83.003613
+      }
+    ],
+    "Franklin": [
+      {
+        "name": "Canon",
+        "lat": 34.341681,
+        "lng": -83.111768
+      },
+      {
+        "name": "Carnesville",
+        "lat": 34.376763,
+        "lng": -83.234483
+      },
+      {
+        "name": "Franklin Springs",
+        "lat": 34.283361,
+        "lng": -83.146091
+      },
+      {
+        "name": "Gumlog",
+        "lat": 34.498866,
+        "lng": -83.093041
+      },
+      {
+        "name": "Lavonia",
+        "lat": 34.433911,
+        "lng": -83.107959
+      },
+      {
+        "name": "Royston",
+        "lat": 34.28663,
+        "lng": -83.110842
+      }
+    ],
+    "Telfair": [
+      {
+        "name": "Jacksonville",
+        "lat": 31.813353,
+        "lng": -82.975805
+      },
+      {
+        "name": "Lumber City",
+        "lat": 31.933052,
+        "lng": -82.683197
+      },
+      {
+        "name": "McRae-Helena",
+        "lat": 32.063577,
+        "lng": -82.89689
+      },
+      {
+        "name": "Milan",
+        "lat": 32.019198,
+        "lng": -83.062279
+      },
+      {
+        "name": "Scotland",
+        "lat": 32.047247,
+        "lng": -82.817615
+      }
+    ],
+    "Elbert": [
+      {
+        "name": "Bowman",
+        "lat": 34.205388,
+        "lng": -83.031139
+      },
+      {
+        "name": "Dewy Rose",
+        "lat": 34.171505,
+        "lng": -82.942673
+      },
+      {
+        "name": "Elberton",
+        "lat": 34.104921,
+        "lng": -82.87276
+      }
+    ],
+    "Lowndes": [
+      {
+        "name": "Bemiss",
+        "lat": 30.932951,
+        "lng": -83.221938
+      },
+      {
+        "name": "Clyattville",
+        "lat": 30.681515,
+        "lng": -83.310948
+      },
+      {
+        "name": "Dasher",
+        "lat": 30.742266,
+        "lng": -83.222524
+      },
+      {
+        "name": "Hahira",
+        "lat": 30.992155,
+        "lng": -83.377258
+      },
+      {
+        "name": "Lake Park",
+        "lat": 30.68556,
+        "lng": -83.187704
+      },
+      {
+        "name": "Moody AFB",
+        "lat": 30.969613,
+        "lng": -83.194305
+      },
+      {
+        "name": "Naylor",
+        "lat": 30.910085,
+        "lng": -83.074286
+      },
+      {
+        "name": "Remerton",
+        "lat": 30.843788,
+        "lng": -83.308928
+      },
+      {
+        "name": "Valdosta",
+        "lat": 30.850126,
+        "lng": -83.278833
+      }
+    ],
+    "Talbot": [
+      {
+        "name": "Box Springs",
+        "lat": 32.54456,
+        "lng": -84.657518
+      },
+      {
+        "name": "Geneva",
+        "lat": 32.578235,
+        "lng": -84.553065
+      },
+      {
+        "name": "Junction City",
+        "lat": 32.603622,
+        "lng": -84.458198
+      },
+      {
+        "name": "Talbotton",
+        "lat": 32.677248,
+        "lng": -84.54065
+      },
+      {
+        "name": "Woodland",
+        "lat": 32.788217,
+        "lng": -84.561221
+      }
+    ],
+    "Hall": [
+      {
+        "name": "Clermont",
+        "lat": 34.480134,
+        "lng": -83.770401
+      },
+      {
+        "name": "Flowery Branch",
+        "lat": 34.171303,
+        "lng": -83.918746
+      },
+      {
+        "name": "Gainesville",
+        "lat": 34.2901,
+        "lng": -83.829106
+      },
+      {
+        "name": "Lula",
+        "lat": 34.398088,
+        "lng": -83.661905
+      },
+      {
+        "name": "Oakwood",
+        "lat": 34.222133,
+        "lng": -83.884856
+      },
+      {
+        "name": "Rest Haven",
+        "lat": 34.136389,
+        "lng": -83.974494
+      }
+    ],
+    "Houston": [
+      {
+        "name": "Centerville",
+        "lat": 32.636497,
+        "lng": -83.685724
+      },
+      {
+        "name": "Perry",
+        "lat": 32.473708,
+        "lng": -83.727809
+      },
+      {
+        "name": "Robins AFB",
+        "lat": 32.610005,
+        "lng": -83.582946
+      },
+      {
+        "name": "Warner Robins",
+        "lat": 32.597096,
+        "lng": -83.653936
+      }
+    ],
+    "Pierce": [
+      {
+        "name": "Blackshear",
+        "lat": 31.290828,
+        "lng": -82.252927
+      },
+      {
+        "name": "Bristol",
+        "lat": 31.451696,
+        "lng": -82.214831
+      },
+      {
+        "name": "Mershon",
+        "lat": 31.463256,
+        "lng": -82.252797
+      },
+      {
+        "name": "Offerman",
+        "lat": 31.409941,
+        "lng": -82.114283
+      },
+      {
+        "name": "Patterson",
+        "lat": 31.384904,
+        "lng": -82.13543
+      }
+    ],
+    "Irwin": [
+      {
+        "name": "Ocilla",
+        "lat": 31.598633,
+        "lng": -83.249809
+      }
+    ],
+    "Lincoln": [
+      {
+        "name": "Lincolnton",
+        "lat": 33.792714,
+        "lng": -82.478438
+      }
+    ],
+    "Long": [
+      {
+        "name": "Ludowici",
+        "lat": 31.714008,
+        "lng": -81.740291
+      }
+    ],
+    "Monroe": [
+      {
+        "name": "Bolingbroke",
+        "lat": 32.938453,
+        "lng": -83.79959
+      },
+      {
+        "name": "Culloden",
+        "lat": 32.864908,
+        "lng": -84.093999
+      },
+      {
+        "name": "Forsyth",
+        "lat": 33.039361,
+        "lng": -83.934443
+      },
+      {
+        "name": "Juliette",
+        "lat": 33.113712,
+        "lng": -83.808425
+      },
+      {
+        "name": "Smarr",
+        "lat": 32.987019,
+        "lng": -83.883024
+      }
+    ],
+    "Oconee": [
+      {
+        "name": "Bishop",
+        "lat": 33.818727,
+        "lng": -83.438159
+      },
+      {
+        "name": "Bogart",
+        "lat": 33.947625,
+        "lng": -83.533749
+      },
+      {
+        "name": "North High Shoals",
+        "lat": 33.828754,
+        "lng": -83.501647
+      },
+      {
+        "name": "Watkinsville",
+        "lat": 33.859666,
+        "lng": -83.404788
+      }
+    ],
+    "Peach": [
+      {
+        "name": "Byron",
+        "lat": 32.649497,
+        "lng": -83.747954
+      },
+      {
+        "name": "Fort Valley",
+        "lat": 32.551114,
+        "lng": -83.879939
+      }
+    ],
+    "Quitman": [
+      {
+        "name": "Georgetown-Quitman County unified government",
+        "lat": 31.862938,
+        "lng": -85.004798
+      }
+    ],
+    "Randolph": [
+      {
+        "name": "Coleman",
+        "lat": 31.668596,
+        "lng": -84.892958
+      },
+      {
+        "name": "Cuthbert",
+        "lat": 31.770686,
+        "lng": -84.793575
+      },
+      {
+        "name": "Shellman",
+        "lat": 31.757085,
+        "lng": -84.6159
+      }
+    ],
+    "Stewart": [
+      {
+        "name": "Lumpkin",
+        "lat": 32.048041,
+        "lng": -84.798145
+      },
+      {
+        "name": "Richland",
+        "lat": 32.088762,
+        "lng": -84.662001
+      }
+    ],
+    "Jasper": [
+      {
+        "name": "Monticello",
+        "lat": 33.295879,
+        "lng": -83.686584
+      },
+      {
+        "name": "Shady Dale",
+        "lat": 33.398475,
+        "lng": -83.589375
+      }
+    ],
+    "Forsyth": [
+      {
+        "name": "Cumming",
+        "lat": 34.206067,
+        "lng": -84.133848
+      }
+    ],
+    "Taliaferro": [
+      {
+        "name": "Crawfordville",
+        "lat": 33.554641,
+        "lng": -82.896695
+      },
+      {
+        "name": "Sharon",
+        "lat": 33.562681,
+        "lng": -82.795436
+      }
+    ],
+    "Toombs": [
+      {
+        "name": "Lyons",
+        "lat": 32.204913,
+        "lng": -82.321218
+      },
+      {
+        "name": "Ohoopee",
+        "lat": 32.181699,
+        "lng": -82.221992
+      },
+      {
+        "name": "Santa Claus",
+        "lat": 32.170653,
+        "lng": -82.329594
+      },
+      {
+        "name": "Vidalia",
+        "lat": 32.212079,
+        "lng": -82.402187
+      }
+    ],
+    "Troup": [
+      {
+        "name": "Hogansville",
+        "lat": 33.166986,
+        "lng": -84.902788
+      },
+      {
+        "name": "LaGrange",
+        "lat": 33.02698,
+        "lng": -85.038261
+      },
+      {
+        "name": "West Point",
+        "lat": 32.898518,
+        "lng": -85.141499
+      }
+    ],
+    "Twiggs": [
+      {
+        "name": "Allentown",
+        "lat": 32.584692,
+        "lng": -83.230159
+      },
+      {
+        "name": "Danville",
+        "lat": 32.606013,
+        "lng": -83.246057
+      },
+      {
+        "name": "Jeffersonville",
+        "lat": 32.686289,
+        "lng": -83.342676
+      }
+    ],
+    "Paulding": [
+      {
+        "name": "Braswell",
+        "lat": 33.983545,
+        "lng": -84.9584
+      },
+      {
+        "name": "Dallas",
+        "lat": 33.915618,
+        "lng": -84.841556
+      },
+      {
+        "name": "Hiram",
+        "lat": 33.890794,
+        "lng": -84.750549
+      }
+    ],
+    "Fayette": [
+      {
+        "name": "Brooks",
+        "lat": 33.293339,
+        "lng": -84.451373
+      },
+      {
+        "name": "Fayetteville",
+        "lat": 33.449099,
+        "lng": -84.472824
+      },
+      {
+        "name": "Peachtree City",
+        "lat": 33.391887,
+        "lng": -84.570656
+      },
+      {
+        "name": "Tyrone",
+        "lat": 33.476059,
+        "lng": -84.594522
+      },
+      {
+        "name": "Woolsey",
+        "lat": 33.362901,
+        "lng": -84.407036
+      }
+    ],
+    "Jackson": [
+      {
+        "name": "Arcade",
+        "lat": 34.073545,
+        "lng": -83.528112
+      },
+      {
+        "name": "Commerce",
+        "lat": 34.214298,
+        "lng": -83.475713
+      },
+      {
+        "name": "Hoschton",
+        "lat": 34.085619,
+        "lng": -83.759869
+      },
+      {
+        "name": "Jefferson",
+        "lat": 34.136239,
+        "lng": -83.602157
+      },
+      {
+        "name": "Nicholson",
+        "lat": 34.116622,
+        "lng": -83.425056
+      },
+      {
+        "name": "Pendergrass",
+        "lat": 34.165937,
+        "lng": -83.678859
+      },
+      {
+        "name": "Talmo",
+        "lat": 34.179368,
+        "lng": -83.717415
+      }
+    ],
+    "Turner": [
+      {
+        "name": "Ashburn",
+        "lat": 31.709191,
+        "lng": -83.652424
+      },
+      {
+        "name": "Rebecca",
+        "lat": 31.807226,
+        "lng": -83.487577
+      },
+      {
+        "name": "Sycamore",
+        "lat": 31.671652,
+        "lng": -83.635525
+      }
+    ],
+    "Bulloch": [
+      {
+        "name": "Brooklet",
+        "lat": 32.389097,
+        "lng": -81.669965
+      },
+      {
+        "name": "Portal",
+        "lat": 32.538196,
+        "lng": -81.928751
+      },
+      {
+        "name": "Register",
+        "lat": 32.36453,
+        "lng": -81.880493
+      },
+      {
+        "name": "Statesboro",
+        "lat": 32.437726,
+        "lng": -81.775637
+      }
+    ],
+    "Lumpkin": [
+      {
+        "name": "Dahlonega",
+        "lat": 34.529909,
+        "lng": -83.979579
+      }
+    ],
+    "Spalding": [
+      {
+        "name": "East Griffin",
+        "lat": 33.243443,
+        "lng": -84.232599
+      },
+      {
+        "name": "Experiment",
+        "lat": 33.286032,
+        "lng": -84.274641
+      },
+      {
+        "name": "Griffin",
+        "lat": 33.243188,
+        "lng": -84.271861
+      },
+      {
+        "name": "Orchard Hill",
+        "lat": 33.185158,
+        "lng": -84.212038
+      },
+      {
+        "name": "Sunny Side",
+        "lat": 33.342436,
+        "lng": -84.29355
+      }
+    ],
+    "Towns": [
+      {
+        "name": "Hiawassee",
+        "lat": 34.946158,
+        "lng": -83.746335
+      },
+      {
+        "name": "Tate City",
+        "lat": 34.976365,
+        "lng": -83.551469
+      },
+      {
+        "name": "Young Harris",
+        "lat": 34.934606,
+        "lng": -83.847726
+      }
+    ],
+    "Wilkinson": [
+      {
+        "name": "Gordon",
+        "lat": 32.886187,
+        "lng": -83.333588
+      },
+      {
+        "name": "Irwinton",
+        "lat": 32.810758,
+        "lng": -83.173696
+      },
+      {
+        "name": "Ivey",
+        "lat": 32.909928,
+        "lng": -83.299847
+      },
+      {
+        "name": "McIntyre",
+        "lat": 32.846833,
+        "lng": -83.213274
+      },
+      {
+        "name": "Toomsboro",
+        "lat": 32.822373,
+        "lng": -83.082637
+      }
+    ],
+    "Lee": [
+      {
+        "name": "Leesburg",
+        "lat": 31.732058,
+        "lng": -84.168546
+      },
+      {
+        "name": "Smithville",
+        "lat": 31.901098,
+        "lng": -84.255174
+      }
+    ],
+    "Tattnall": [
+      {
+        "name": "Cobbtown",
+        "lat": 32.279221,
+        "lng": -82.138334
+      },
+      {
+        "name": "Collins",
+        "lat": 32.179214,
+        "lng": -82.109874
+      },
+      {
+        "name": "Glennville",
+        "lat": 31.938798,
+        "lng": -81.932425
+      },
+      {
+        "name": "Manassas",
+        "lat": 32.161124,
+        "lng": -82.024038
+      },
+      {
+        "name": "Mendes",
+        "lat": 31.994749,
+        "lng": -81.970437
+      },
+      {
+        "name": "Reidsville",
+        "lat": 32.087331,
+        "lng": -82.12479
+      }
+    ],
+    "Marion": [
+      {
+        "name": "Buena Vista",
+        "lat": 32.318481,
+        "lng": -84.517564
+      },
+      {
+        "name": "Tazewell",
+        "lat": 32.374996,
+        "lng": -84.437955
+      }
+    ],
+    "Camden": [
+      {
+        "name": "Kings Bay Base",
+        "lat": 30.799297,
+        "lng": -81.563719
+      },
+      {
+        "name": "Kingsland",
+        "lat": 30.846097,
+        "lng": -81.790911
+      },
+      {
+        "name": "St. Marys",
+        "lat": 30.756672,
+        "lng": -81.578449
+      },
+      {
+        "name": "Waverly",
+        "lat": 31.109805,
+        "lng": -81.72762
+      },
+      {
+        "name": "Woodbine",
+        "lat": 30.959855,
+        "lng": -81.718098
+      }
+    ],
+    "Carroll": [
+      {
+        "name": "Bowdon",
+        "lat": 33.537837,
+        "lng": -85.253976
+      },
+      {
+        "name": "Carrollton",
+        "lat": 33.581847,
+        "lng": -85.083333
+      },
+      {
+        "name": "Fairfield Plantation",
+        "lat": 33.644657,
+        "lng": -84.928426
+      },
+      {
+        "name": "Mount Zion",
+        "lat": 33.642561,
+        "lng": -85.180998
+      },
+      {
+        "name": "Roopville",
+        "lat": 33.456639,
+        "lng": -85.130407
+      },
+      {
+        "name": "Temple",
+        "lat": 33.733245,
+        "lng": -85.027295
+      },
+      {
+        "name": "Villa Rica",
+        "lat": 33.728365,
+        "lng": -84.916662
+      },
+      {
+        "name": "Whitesburg",
+        "lat": 33.492068,
+        "lng": -84.9143
+      }
+    ],
+    "Gordon": [
+      {
+        "name": "Calhoun",
+        "lat": 34.499792,
+        "lng": -84.933058
+      },
+      {
+        "name": "Fairmount",
+        "lat": 34.438632,
+        "lng": -84.699397
+      },
+      {
+        "name": "Plainville",
+        "lat": 34.405265,
+        "lng": -85.031489
+      },
+      {
+        "name": "Ranger",
+        "lat": 34.499649,
+        "lng": -84.711809
+      },
+      {
+        "name": "Resaca",
+        "lat": 34.579365,
+        "lng": -84.943824
+      }
+    ],
+    "Rabun": [
+      {
+        "name": "Clayton",
+        "lat": 34.87663,
+        "lng": -83.403256
+      },
+      {
+        "name": "Dillard",
+        "lat": 34.971472,
+        "lng": -83.381157
+      },
+      {
+        "name": "Mountain City",
+        "lat": 34.921479,
+        "lng": -83.381098
+      },
+      {
+        "name": "Sky Valley",
+        "lat": 34.984996,
+        "lng": -83.333994
+      },
+      {
+        "name": "Tiger",
+        "lat": 34.846066,
+        "lng": -83.432562
+      }
+    ],
+    "Laurens": [
+      {
+        "name": "Cadwell",
+        "lat": 32.340135,
+        "lng": -83.04064
+      },
+      {
+        "name": "Dexter",
+        "lat": 32.433195,
+        "lng": -83.059134
+      },
+      {
+        "name": "Dublin",
+        "lat": 32.535471,
+        "lng": -82.928807
+      },
+      {
+        "name": "Dudley",
+        "lat": 32.53348,
+        "lng": -83.083619
+      },
+      {
+        "name": "East Dublin",
+        "lat": 32.546925,
+        "lng": -82.866967
+      },
+      {
+        "name": "Montrose",
+        "lat": 32.55923,
+        "lng": -83.153151
+      },
+      {
+        "name": "Rentz",
+        "lat": 32.382887,
+        "lng": -82.991818
+      }
+    ],
+    "Screven": [
+      {
+        "name": "Hiltonia",
+        "lat": 32.883339,
+        "lng": -81.661487
+      },
+      {
+        "name": "Newington",
+        "lat": 32.58916,
+        "lng": -81.505994
+      },
+      {
+        "name": "Oliver",
+        "lat": 32.523079,
+        "lng": -81.536264
+      },
+      {
+        "name": "Rocky Ford",
+        "lat": 32.663507,
+        "lng": -81.835465
+      },
+      {
+        "name": "Sylvania",
+        "lat": 32.747226,
+        "lng": -81.640693
+      }
+    ],
+    "Warren": [
+      {
+        "name": "Camak",
+        "lat": 33.450759,
+        "lng": -82.649609
+      },
+      {
+        "name": "Norwood",
+        "lat": 33.462697,
+        "lng": -82.705957
+      },
+      {
+        "name": "Warrenton",
+        "lat": 33.407657,
+        "lng": -82.665124
+      }
+    ],
+    "Candler": [
+      {
+        "name": "Metter",
+        "lat": 32.39451,
+        "lng": -82.062432
+      },
+      {
+        "name": "Pulaski",
+        "lat": 32.390651,
+        "lng": -81.953437
+      }
+    ],
+    "Colquitt": [
+      {
+        "name": "Berlin",
+        "lat": 31.068078,
+        "lng": -83.623296
+      },
+      {
+        "name": "Doerun",
+        "lat": 31.322799,
+        "lng": -83.916532
+      },
+      {
+        "name": "Ellenton",
+        "lat": 31.176703,
+        "lng": -83.587067
+      },
+      {
+        "name": "Funston",
+        "lat": 31.195923,
+        "lng": -83.881135
+      },
+      {
+        "name": "Moultrie",
+        "lat": 31.17943,
+        "lng": -83.790786
+      },
+      {
+        "name": "Norman Park",
+        "lat": 31.26902,
+        "lng": -83.684531
+      }
+    ],
+    "Habersham": [
+      {
+        "name": "Alto",
+        "lat": 34.464994,
+        "lng": -83.572586
+      },
+      {
+        "name": "Baldwin",
+        "lat": 34.49779,
+        "lng": -83.542599
+      },
+      {
+        "name": "Clarkesville",
+        "lat": 34.609289,
+        "lng": -83.52747
+      },
+      {
+        "name": "Cornelia",
+        "lat": 34.516629,
+        "lng": -83.531473
+      },
+      {
+        "name": "Demorest",
+        "lat": 34.563531,
+        "lng": -83.542311
+      },
+      {
+        "name": "Mount Airy",
+        "lat": 34.523488,
+        "lng": -83.497167
+      },
+      {
+        "name": "Raoul",
+        "lat": 34.457691,
+        "lng": -83.600862
+      },
+      {
+        "name": "Tallulah Falls",
+        "lat": 34.725845,
+        "lng": -83.387512
+      }
+    ],
+    "Jenkins": [
+      {
+        "name": "Millen",
+        "lat": 32.806892,
+        "lng": -81.942039
+      },
+      {
+        "name": "Perkins",
+        "lat": 32.919257,
+        "lng": -81.944353
+      }
+    ],
+    "Bacon": [
+      {
+        "name": "Alma",
+        "lat": 31.543326,
+        "lng": -82.475577
+      },
+      {
+        "name": "Rockingham",
+        "lat": 31.541928,
+        "lng": -82.417685
+      }
+    ],
+    "McIntosh": [
+      {
+        "name": "Crescent",
+        "lat": 31.518659,
+        "lng": -81.370222
+      },
+      {
+        "name": "Darien",
+        "lat": 31.343489,
+        "lng": -81.424103
+      },
+      {
+        "name": "Eulonia",
+        "lat": 31.533382,
+        "lng": -81.436058
+      }
+    ],
+    "Richmond": [
+      {
+        "name": "Augusta-Richmond County consolidated government (balance)",
+        "lat": 33.365531,
+        "lng": -82.073422
+      },
+      {
+        "name": "Blythe",
+        "lat": 33.303066,
+        "lng": -82.207357
+      },
+      {
+        "name": "Hephzibah",
+        "lat": 33.2923,
+        "lng": -82.095732
+      }
+    ],
+    "Wilkes": [
+      {
+        "name": "Rayle",
+        "lat": 33.791336,
+        "lng": -82.908545
+      },
+      {
+        "name": "Tignall",
+        "lat": 33.866962,
+        "lng": -82.742146
+      },
+      {
+        "name": "Washington",
+        "lat": 33.735236,
+        "lng": -82.74227
+      }
+    ],
+    "Crawford": [
+      {
+        "name": "Knoxville",
+        "lat": 32.723259,
+        "lng": -83.995933
+      },
+      {
+        "name": "Musella",
+        "lat": 32.801867,
+        "lng": -84.032382
+      },
+      {
+        "name": "Roberta",
+        "lat": 32.719776,
+        "lng": -84.010381
+      }
+    ],
+    "Catoosa": [
+      {
+        "name": "Fort Oglethorpe",
+        "lat": 34.931849,
+        "lng": -85.24601
+      },
+      {
+        "name": "Indian Springs",
+        "lat": 34.960605,
+        "lng": -85.159012
+      },
+      {
+        "name": "Lakeview",
+        "lat": 34.977071,
+        "lng": -85.253632
+      },
+      {
+        "name": "Ringgold",
+        "lat": 34.913661,
+        "lng": -85.12151
+      }
+    ],
+    "Cobb": [
+      {
+        "name": "Acworth",
+        "lat": 34.061991,
+        "lng": -84.681121
+      },
+      {
+        "name": "Austell",
+        "lat": 33.819766,
+        "lng": -84.643774
+      },
+      {
+        "name": "Fair Oaks",
+        "lat": 33.919975,
+        "lng": -84.544443
+      },
+      {
+        "name": "Kennesaw",
+        "lat": 34.027202,
+        "lng": -84.61709
+      },
+      {
+        "name": "Kennesaw State University",
+        "lat": 34.037859,
+        "lng": -84.582645
+      },
+      {
+        "name": "Mableton",
+        "lat": 33.812998,
+        "lng": -84.576946
+      },
+      {
+        "name": "Marietta",
+        "lat": 33.953561,
+        "lng": -84.542463
+      },
+      {
+        "name": "Powder Springs",
+        "lat": 33.86435,
+        "lng": -84.681216
+      },
+      {
+        "name": "Smyrna",
+        "lat": 33.862559,
+        "lng": -84.51612
+      },
+      {
+        "name": "Vinings",
+        "lat": 33.85916,
+        "lng": -84.467843
+      }
+    ],
+    "Chattooga": [
+      {
+        "name": "Lyerly",
+        "lat": 34.403432,
+        "lng": -85.404092
+      },
+      {
+        "name": "Menlo",
+        "lat": 34.483491,
+        "lng": -85.477611
+      },
+      {
+        "name": "Summerville",
+        "lat": 34.478728,
+        "lng": -85.349079
+      },
+      {
+        "name": "Trion",
+        "lat": 34.548418,
+        "lng": -85.310769
+      }
+    ],
+    "Cook": [
+      {
+        "name": "Adel",
+        "lat": 31.1248,
+        "lng": -83.425485
+      },
+      {
+        "name": "Cecil",
+        "lat": 31.046577,
+        "lng": -83.390945
+      },
+      {
+        "name": "Lenox",
+        "lat": 31.261003,
+        "lng": -83.466873
+      },
+      {
+        "name": "Sparks",
+        "lat": 31.169023,
+        "lng": -83.441225
+      }
+    ],
+    "Montgomery": [
+      {
+        "name": "Ailey",
+        "lat": 32.18836,
+        "lng": -82.575566
+      },
+      {
+        "name": "Alston",
+        "lat": 32.086595,
+        "lng": -82.480213
+      },
+      {
+        "name": "Higgston",
+        "lat": 32.216102,
+        "lng": -82.464793
+      },
+      {
+        "name": "Mount Vernon",
+        "lat": 32.185236,
+        "lng": -82.596585
+      },
+      {
+        "name": "Tarrytown",
+        "lat": 32.319004,
+        "lng": -82.559905
+      },
+      {
+        "name": "Uvalda",
+        "lat": 32.038084,
+        "lng": -82.507459
+      }
+    ],
+    "Brooks": [
+      {
+        "name": "Barwick",
+        "lat": 30.893685,
+        "lng": -83.738838
+      },
+      {
+        "name": "Dixie",
+        "lat": 30.788446,
+        "lng": -83.66808
+      },
+      {
+        "name": "Morven",
+        "lat": 30.943977,
+        "lng": -83.499976
+      },
+      {
+        "name": "Quitman",
+        "lat": 30.784529,
+        "lng": -83.560546
+      }
+    ],
+    "Chatham": [
+      {
+        "name": "Bloomingdale",
+        "lat": 32.124998,
+        "lng": -81.308387
+      },
+      {
+        "name": "Dutch Island",
+        "lat": 32.003578,
+        "lng": -81.032776
+      },
+      {
+        "name": "Garden City",
+        "lat": 32.087221,
+        "lng": -81.176614
+      },
+      {
+        "name": "Georgetown",
+        "lat": 31.982716,
+        "lng": -81.230275
+      },
+      {
+        "name": "Henderson",
+        "lat": 32.00705,
+        "lng": -81.266602
+      },
+      {
+        "name": "Isle of Hope",
+        "lat": 31.985906,
+        "lng": -81.052475
+      },
+      {
+        "name": "Montgomery",
+        "lat": 31.947857,
+        "lng": -81.09792
+      },
+      {
+        "name": "Pooler",
+        "lat": 32.105635,
+        "lng": -81.256032
+      },
+      {
+        "name": "Port Wentworth",
+        "lat": 32.192015,
+        "lng": -81.205725
+      },
+      {
+        "name": "Savannah",
+        "lat": 32.018043,
+        "lng": -81.196492
+      },
+      {
+        "name": "Skidaway Island",
+        "lat": 31.937772,
+        "lng": -81.046395
+      },
+      {
+        "name": "Talahi Island",
+        "lat": 32.032985,
+        "lng": -80.976021
+      }
+    ],
+    "Clay": [
+      {
+        "name": "Bluffton",
+        "lat": 31.519817,
+        "lng": -84.869119
+      },
+      {
+        "name": "Fort Gaines",
+        "lat": 31.625945,
+        "lng": -85.058669
+      }
+    ],
+    "Muscogee": [
+      {
+        "name": "Columbus",
+        "lat": 32.510191,
+        "lng": -84.874946
+      }
+    ],
+    "Worth": [
+      {
+        "name": "Poulan",
+        "lat": 31.514506,
+        "lng": -83.78982
+      },
+      {
+        "name": "Sumner",
+        "lat": 31.510337,
+        "lng": -83.736838
+      },
+      {
+        "name": "Sylvester",
+        "lat": 31.529745,
+        "lng": -83.834571
+      },
+      {
+        "name": "Warwick",
+        "lat": 31.82979,
+        "lng": -83.920625
+      }
+    ],
+    "Brantley": [
+      {
+        "name": "Hickox",
+        "lat": 31.145116,
+        "lng": -81.994931
+      },
+      {
+        "name": "Hoboken",
+        "lat": 31.180473,
+        "lng": -82.130901
+      },
+      {
+        "name": "Hortense",
+        "lat": 31.328963,
+        "lng": -81.953982
+      },
+      {
+        "name": "Nahunta",
+        "lat": 31.206217,
+        "lng": -81.981216
+      },
+      {
+        "name": "Waynesville",
+        "lat": 31.227222,
+        "lng": -81.783591
+      }
+    ],
+    "Putnam": [
+      {
+        "name": "Crooked Creek",
+        "lat": 33.265688,
+        "lng": -83.27525
+      },
+      {
+        "name": "Eatonton",
+        "lat": 33.325821,
+        "lng": -83.388862
+      }
+    ],
+    "Stephens": [
+      {
+        "name": "Avalon",
+        "lat": 34.497141,
+        "lng": -83.198203
+      },
+      {
+        "name": "Martin",
+        "lat": 34.485769,
+        "lng": -83.197451
+      },
+      {
+        "name": "Toccoa",
+        "lat": 34.582081,
+        "lng": -83.327169
+      }
+    ],
+    "Banks": [
+      {
+        "name": "Gillsville",
+        "lat": 34.309321,
+        "lng": -83.63093
+      },
+      {
+        "name": "Homer",
+        "lat": 34.337961,
+        "lng": -83.494776
+      },
+      {
+        "name": "Maysville",
+        "lat": 34.255126,
+        "lng": -83.553058
+      }
+    ],
+    "Harris": [
+      {
+        "name": "Antioch",
+        "lat": 32.682806,
+        "lng": -85.053626
+      },
+      {
+        "name": "Cataula",
+        "lat": 32.665027,
+        "lng": -84.865165
+      },
+      {
+        "name": "Ellerslie",
+        "lat": 32.632913,
+        "lng": -84.788449
+      },
+      {
+        "name": "Hamilton",
+        "lat": 32.764671,
+        "lng": -84.875261
+      },
+      {
+        "name": "Pine Mountain",
+        "lat": 32.852005,
+        "lng": -84.851631
+      },
+      {
+        "name": "Piney Grove",
+        "lat": 32.615464,
+        "lng": -85.03881
+      },
+      {
+        "name": "Shiloh",
+        "lat": 32.81158,
+        "lng": -84.698708
+      },
+      {
+        "name": "Waverly Hall",
+        "lat": 32.68289,
+        "lng": -84.728333
+      }
+    ],
+    "Terrell": [
+      {
+        "name": "Bronwood",
+        "lat": 31.830545,
+        "lng": -84.364332
+      },
+      {
+        "name": "Dawson",
+        "lat": 31.771864,
+        "lng": -84.443499
+      },
+      {
+        "name": "Parrott",
+        "lat": 31.894377,
+        "lng": -84.511745
+      },
+      {
+        "name": "Sasser",
+        "lat": 31.719916,
+        "lng": -84.347765
+      }
+    ],
+    "Oglethorpe": [
+      {
+        "name": "Arnoldsville",
+        "lat": 33.914955,
+        "lng": -83.218427
+      },
+      {
+        "name": "Crawford",
+        "lat": 33.883227,
+        "lng": -83.15539
+      },
+      {
+        "name": "Lexington",
+        "lat": 33.870069,
+        "lng": -83.110154
+      },
+      {
+        "name": "Maxeys",
+        "lat": 33.754914,
+        "lng": -83.172638
+      }
+    ],
+    "Wilcox": [
+      {
+        "name": "Abbeville",
+        "lat": 31.992576,
+        "lng": -83.306452
+      },
+      {
+        "name": "Pineview",
+        "lat": 32.10428,
+        "lng": -83.50887
+      },
+      {
+        "name": "Pitts",
+        "lat": 31.946184,
+        "lng": -83.541757
+      },
+      {
+        "name": "Rochelle",
+        "lat": 31.948766,
+        "lng": -83.456882
+      },
+      {
+        "name": "Seville",
+        "lat": 31.960953,
+        "lng": -83.600641
+      }
+    ],
+    "Treutlen": [
+      {
+        "name": "Soperton",
+        "lat": 32.378268,
+        "lng": -82.594019
+      }
+    ]
+  }
+}

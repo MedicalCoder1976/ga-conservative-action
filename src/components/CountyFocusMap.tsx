@@ -108,7 +108,15 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
   const mapRef = useRef<any>(null)
   const [ready, setReady] = useState(false)
   const [fallbackPath, setFallbackPath] = useState('')
+  const [placeData, setPlaceData] = useState<Record<string, Array<{ name: string; lat: number; lng: number }>>>({})
   const flags = Math.max(0, Math.min(12, Math.floor(activityScore / 25)))
+
+  useEffect(() => {
+    fetch('/data/ga-places-by-county.json')
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => setPlaceData(data?.placesByCounty || {}))
+      .catch(() => setPlaceData({}))
+  }, [])
 
   const buildFallbackPath = (feature: any) => {
     if (!feature?.geometry) return ''
@@ -210,17 +218,31 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
 
         mapRef.current.fitBounds(countyLayer.getBounds(), { padding: [28, 28] })
 
-        const bounds = countyLayer.getBounds()
-        const center = bounds.getCenter()
-        const labels = CITY_LABELS[county] || [`${county} County Seat`]
-        labels.slice(0, 3).forEach((label, index) => {
-          const offsets = [
-            [-0.18, -0.12],
-            [0.16, -0.05],
-            [0.02, 0.16],
-          ]
-          const [latOffset, lngOffset] = offsets[index]
-          L.marker([center.lat + latOffset, center.lng + lngOffset], {
+        const places = placeData[county]
+        if (places && places.length > 0) {
+          places.slice(0, 6).forEach((place) => {
+            L.marker([place.lat, place.lng], {
+              interactive: false,
+              icon: L.divIcon({
+                className: '',
+                html: `<div style="background:#fff;color:#1e293b;border:1px solid #ef4444;border-radius:999px;padding:2px 5px;font-size:9px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.18)">${place.name}</div>`,
+                iconSize: [105, 20],
+                iconAnchor: [52, 10],
+              }),
+            }).addTo(mapRef.current)
+          })
+        } else {
+          const bounds = countyLayer.getBounds()
+          const center = bounds.getCenter()
+          const labels = CITY_LABELS[county] || [`${county} County Seat`]
+          labels.slice(0, 3).forEach((label, index) => {
+            const offsets = [
+              [-0.18, -0.12],
+              [0.16, -0.05],
+              [0.02, 0.16],
+            ]
+            const [latOffset, lngOffset] = offsets[index]
+            L.marker([center.lat + latOffset, center.lng + lngOffset], {
             interactive: false,
             icon: L.divIcon({
               className: '',
@@ -229,7 +251,8 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
               iconAnchor: [60, 12],
             }),
           }).addTo(mapRef.current)
-        })
+          })
+        }
 
         setReady(true)
       })
@@ -238,7 +261,7 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
     return () => {
       cancelled = true
     }
-  }, [county])
+  }, [county, placeData])
 
   useEffect(() => () => {
     mapRef.current?.remove()
@@ -265,13 +288,15 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
             />
           </svg>
           <div className="absolute inset-0">
-            {(CITY_LABELS[county] || [`${county} County Seat`]).slice(0, 3).map((label, index) => (
+            {(placeData[county]?.slice(0, 6).map((place) => place.name) ||
+              CITY_LABELS[county] ||
+              [`${county} County Seat`]).slice(0, 6).map((label, index) => (
               <span
                 key={label}
                 className="absolute rounded-full border border-red-500 bg-white px-2 py-1 text-[10px] font-black whitespace-nowrap text-slate-800 shadow"
                 style={{
-                  left: `${[28, 58, 44][index]}%`,
-                  top: `${[28, 48, 68][index]}%`,
+                  left: `${[24, 52, 72, 38, 64, 28][index] || 50}%`,
+                  top: `${[30, 26, 50, 62, 74, 82][index] || 50}%`,
                   transform: 'translate(-50%, -50%)',
                 }}
               >
