@@ -1,6 +1,7 @@
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { voterIssueCitations } from '@/lib/voter-issue-citations'
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -17,29 +18,16 @@ export async function GET(request: NextRequest) {
     const supabase = getServiceClient()
     const auth = await createServerClient()
     const { data: { user } } = await auth.auth.getUser()
+    const concernFields = 'id,concern_topic,description,what_they_say,mention_count,level,county,frequency,impact_score,is_trending,source_type' as const
 
     const [national, state, local] = await Promise.all([
-      supabase.from('voter_concerns').select('*').eq('level', 'national').order('impact_score', { ascending: false }),
-      supabase.from('voter_concerns').select('*').eq('level', 'state').order('impact_score', { ascending: false }),
-      county
-        ? supabase.from('voter_concerns').select('*').eq('level', 'local').eq('county', county).order('mention_count', { ascending: false })
-        : Promise.resolve({ data: [], error: null }),
+      supabase.from('voter_concerns').select(concernFields).eq('level', 'national').in('source_type', ['community_feedback', 'admin_entry']).order('created_at', { ascending: false }),
+      supabase.from('voter_concerns').select(concernFields).eq('level', 'state').in('source_type', ['community_feedback', 'admin_entry']).order('created_at', { ascending: false }),
+      supabase.from('voter_concerns').select(concernFields).eq('level', 'local').in('source_type', ['community_feedback', 'admin_entry']).order('created_at', { ascending: false }),
     ])
 
     if (national.error || state.error || local.error) {
       throw national.error || state.error || local.error
-    }
-
-    const allLocal = await supabase
-      .from('voter_concerns')
-      .select('concern_topic, mention_count')
-      .eq('level', 'local')
-
-    if (allLocal.error) throw allLocal.error
-
-    const stateTotals = new Map<string, number>()
-    for (const row of allLocal.data || []) {
-      stateTotals.set(row.concern_topic, (stateTotals.get(row.concern_topic) || 0) + (row.mention_count || 0))
     }
 
     let priorities: Array<{ concern_id: string; rank: number }> = []
@@ -70,16 +58,26 @@ export async function GET(request: NextRequest) {
       feedbackTotals.set(row.concern_id, (feedbackTotals.get(row.concern_id) || 0) + 1)
     }
 
-    const combine = [...(local.data || [])]
+    // Local issues are intentionally shared so every county sees the same statewide feed.
+    const combine = [...(local.data || [])].filter((item) =>
+      item.source_type !== 'admin_entry' || Boolean(voterIssueCitations[item.concern_topic])
+    )
     const topics = new Set(combine.map((item) => item.concern_topic))
     for (const item of [...(state.data || []), ...(national.data || [])]) {
-      if (!topics.has(item.concern_topic)) combine.push(item)
+      if (
+        !topics.has(item.concern_topic) &&
+        (item.source_type !== 'admin_entry' || Boolean(voterIssueCitations[item.concern_topic]))
+      ) {
+        combine.push(item)
+      }
     }
 
     return NextResponse.json({
       issues: combine.map((item) => ({
         ...item,
-        state_mentions: stateTotals.get(item.concern_topic) || item.mention_count || 0,
+        citation_title: item.source_type === 'admin_entry' ? voterIssueCitations[item.concern_topic]?.title || null : null,
+        citation_url: item.source_type === 'admin_entry' ? voterIssueCitations[item.concern_topic]?.url || null : null,
+        community_reports: item.mention_count || 0,
         county_outreach: outreachTotals.get(item.id) || 0,
         county_feedback: feedbackTotals.get(item.id) || 0,
       })),

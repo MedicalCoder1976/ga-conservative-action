@@ -9,6 +9,24 @@ interface CountyFocusMapProps {
   activityScore: number
 }
 
+interface PublicIssue {
+  id: string
+  concern_topic: string
+  level: 'local' | 'state' | 'national'
+  county?: string | null
+  source_type?: string
+}
+
+interface DailyIssueSnapshot {
+  date: string
+  issues: PublicIssue[]
+}
+
+const localDateKey = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
 const smoothRing = (ring: number[][], iterations = 2): number[][] => {
   let points = ring
   for (let pass = 0; pass < iterations; pass++) {
@@ -103,13 +121,52 @@ const CITY_LABELS: Record<string, string[]> = {
   Liberty: ['Hinesville', 'Midway', 'Flemington'],
 }
 
-export default function CountyFocusMap({ county, activityScore }: CountyFocusMapProps) {
+export default function CountyFocusMap({ county }: CountyFocusMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
   const [ready, setReady] = useState(false)
   const [fallbackPath, setFallbackPath] = useState('')
   const [placeData, setPlaceData] = useState<Record<string, Array<{ name: string; lat: number; lng: number }>>>({})
-  const flags = Math.max(0, Math.min(12, Math.floor(activityScore / 25)))
+  const [countyIssues, setCountyIssues] = useState<PublicIssue[]>([])
+  const flags = countyIssues.length
+
+  useEffect(() => {
+    let active = true
+
+    const loadIssues = async () => {
+      const snapshotKey = `ga-issues:v2:${county.toLowerCase()}:flags`
+      const today = localDateKey()
+      try {
+        const cached = window.localStorage.getItem(snapshotKey)
+        if (cached) {
+          const snapshot = JSON.parse(cached) as DailyIssueSnapshot
+          if (snapshot.date === today && Array.isArray(snapshot.issues)) {
+            if (active) setCountyIssues(snapshot.issues)
+            return
+          }
+        }
+
+        const response = await fetch(`/api/concerns?county=${encodeURIComponent(county)}`, { cache: 'no-store' })
+        if (!response.ok) throw new Error('Failed to load county issue flags')
+        const data = await response.json()
+        if (!active) return
+        const issues = (data.issues || []).filter((issue: PublicIssue) =>
+          issue.level === 'local' &&
+          issue.source_type === 'community_feedback' &&
+          issue.county?.toLowerCase() === county.toLowerCase()
+        )
+        setCountyIssues(issues)
+        window.localStorage.setItem(snapshotKey, JSON.stringify({ date: today, issues }))
+      } catch {
+        if (active) setCountyIssues([])
+      }
+    }
+
+    loadIssues()
+    return () => {
+      active = false
+    }
+  }, [county])
 
   useEffect(() => {
     fetch('/data/ga-places-by-county.json')
@@ -220,14 +277,52 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
 
         const places = placeData[county]
         if (places && places.length > 0) {
+          const occupiedLabels: Array<{ left: number; right: number; top: number; bottom: number }> = []
+          const mapSize = mapRef.current.getSize()
+          const labelWidth = 105
+          const labelHeight = 22
+
           places.slice(0, 6).forEach((place) => {
-            L.marker([place.lat, place.lng], {
+            const original = mapRef.current.latLngToLayerPoint([place.lat, place.lng])
+            const offsets = [
+              [0, 0],
+              [0, -30],
+              [0, 30],
+              [-112, -15],
+              [112, -15],
+              [-112, 30],
+              [112, 30],
+              [0, -60],
+              [0, 60],
+            ]
+            const candidates = offsets.map(([x, y]) => ({
+              x: Math.max(labelWidth / 2 + 6, Math.min(mapSize.x - labelWidth / 2 - 6, original.x + x)),
+              y: Math.max(labelHeight / 2 + 6, Math.min(mapSize.y - labelHeight / 2 - 6, original.y + y)),
+            }))
+            const point = candidates.find(({ x, y }) =>
+              occupiedLabels.every((box) =>
+                x + labelWidth / 2 + 5 <= box.left ||
+                x - labelWidth / 2 - 5 >= box.right ||
+                y + labelHeight / 2 + 4 <= box.top ||
+                y - labelHeight / 2 - 4 >= box.bottom
+              )
+            ) || candidates[0]
+
+            occupiedLabels.push({
+              left: point.x - labelWidth / 2,
+              right: point.x + labelWidth / 2,
+              top: point.y - labelHeight / 2,
+              bottom: point.y + labelHeight / 2,
+            })
+            const labelPosition = mapRef.current.layerPointToLatLng([point.x, point.y])
+
+            L.marker(labelPosition, {
               interactive: false,
               icon: L.divIcon({
                 className: '',
-                html: `<div style="background:#fff;color:#1e293b;border:1px solid #ef4444;border-radius:999px;padding:2px 5px;font-size:9px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(15,23,42,.18)">${place.name}</div>`,
-                iconSize: [105, 20],
-                iconAnchor: [52, 10],
+                html: `<div style="background:#fff;color:#1e293b;border:1px solid #ef4444;border-radius:999px;padding:3px 6px;font-size:9px;font-weight:800;white-space:nowrap;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.18)">${place.name}</div>`,
+                iconSize: [labelWidth, labelHeight],
+                iconAnchor: [labelWidth / 2, labelHeight / 2],
               }),
             }).addTo(mapRef.current)
           })
@@ -254,6 +349,32 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
           })
         }
 
+        const bounds = countyLayer.getBounds()
+        if (countyIssues.length > 0) {
+          const popup = document.createElement('div')
+          const heading = document.createElement('strong')
+          heading.textContent = `${countyIssues.length} voter issue${countyIssues.length === 1 ? '' : 's'}`
+          const list = document.createElement('ul')
+          list.style.margin = '8px 0 0'
+          list.style.paddingLeft = '18px'
+          countyIssues.slice(0, 8).forEach((issue) => {
+            const item = document.createElement('li')
+            item.textContent = issue.concern_topic
+            list.appendChild(item)
+          })
+          popup.append(heading, list)
+
+          L.marker([bounds.getCenter().lat, bounds.getCenter().lng], {
+            icon: L.divIcon({
+              className: '',
+              html: `<div style="font-size:42px;line-height:1;filter:drop-shadow(0 3px 3px rgba(15,23,42,.55))">🚩</div>`,
+              iconSize: [44, 44],
+              iconAnchor: [10, 42],
+            }),
+            zIndexOffset: 1000,
+          }).addTo(mapRef.current).bindPopup(popup)
+        }
+
         setReady(true)
       })
       .catch(() => setReady(false))
@@ -261,7 +382,7 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
     return () => {
       cancelled = true
     }
-  }, [county, placeData])
+  }, [county, placeData, countyIssues])
 
   useEffect(() => () => {
     mapRef.current?.remove()
@@ -307,16 +428,16 @@ export default function CountyFocusMap({ county, activityScore }: CountyFocusMap
         </div>
       )}
       <div className="absolute left-3 top-3 rounded-lg border border-red-500/40 bg-slate-950/90 px-3 py-2">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Victory flags</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Voter issue flags</p>
         <p className="mt-1 text-sm font-black text-white">
           {flags === 0 ? 'No flags yet' : `${flags} flag${flags === 1 ? '' : 's'} planted`}
         </p>
       </div>
-      <div className="absolute bottom-3 right-3 flex max-w-[55%] justify-end gap-1 text-lg" aria-label={`${flags} victory flags`}>
-        {Array.from({ length: Math.min(flags, 8) }).map((_, index) => (
-          <span key={index} title="Victory flag">🚩</span>
-        ))}
-      </div>
+      {flags > 0 && (
+        <div className="absolute bottom-3 right-3 rounded-lg border border-red-400/60 bg-slate-950/85 px-3 py-2 text-xs font-bold text-white">
+          Select the red flag to see shared voter issues
+        </div>
+      )}
     </div>
   )
 }

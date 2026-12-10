@@ -12,6 +12,16 @@ interface GeorgiaCountyMapLeafletProps {
   onCountyClick?: (county: string) => void;
 }
 
+interface DailyIssueSnapshot {
+  date: string;
+  issues: Record<string, string[]>;
+}
+
+const localDateKey = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
 export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCountyMapLeafletProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<any | null>(null);
@@ -24,6 +34,8 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
   const labelsLayerGroup = useRef<any | null>(null);
   const [zoomLevel, setZoomLevel] = useState(6.5);
   const labelMarkersRef = useRef<Map<string, any>>(new Map());
+  const issueFlagsRef = useRef<any | null>(null);
+  const [countyIssues, setCountyIssues] = useState<Record<string, string[]>>({});
   const L = useRef<any>(null);
 
   // Load Leaflet dynamically
@@ -39,6 +51,45 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
     link.rel = 'stylesheet';
     link.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
     document.head.appendChild(link);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const fetchIssues = async () => {
+      const snapshotKey = 'ga-issues:v2:statewide:flags';
+      const today = localDateKey();
+      try {
+        const cached = window.localStorage.getItem(snapshotKey);
+        if (cached) {
+          const snapshot = JSON.parse(cached) as DailyIssueSnapshot;
+          if (snapshot.date === today && snapshot.issues) {
+            if (active) setCountyIssues(snapshot.issues);
+            return;
+          }
+        }
+
+        const response = await fetch('/api/concerns', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to fetch voter issue flags');
+        const data = await response.json();
+        if (!active) return;
+
+        const nextIssues: Record<string, string[]> = {};
+        for (const issue of data.issues || []) {
+          if (issue.level !== 'local' || issue.source_type !== 'community_feedback' || !issue.county || !issue.concern_topic) continue;
+          nextIssues[issue.county] ||= [];
+          nextIssues[issue.county].push(issue.concern_topic);
+        }
+        setCountyIssues(nextIssues);
+        window.localStorage.setItem(snapshotKey, JSON.stringify({ date: today, issues: nextIssues }));
+      } catch (err) {
+        console.error('Error fetching voter issue flags:', err);
+      }
+    };
+
+    fetchIssues();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Fetch drift data
@@ -149,6 +200,9 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
     if (geoJsonLayer.current) {
       map.current.removeLayer(geoJsonLayer.current);
     }
+    if (issueFlagsRef.current) {
+      map.current.removeLayer(issueFlagsRef.current);
+    }
 
     // Clear old labels
     if (labelsLayerGroup.current) {
@@ -243,10 +297,46 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
       },
     }).addTo(map.current);
 
+    issueFlagsRef.current = L.current.layerGroup().addTo(map.current);
+    geoData.features.forEach((feature: any) => {
+      const countyName = feature?.properties?.name;
+      const issues = countyIssues[countyName] || [];
+      if (!issues.length) return;
+
+      let coordinates = feature.geometry?.coordinates;
+      if (feature.geometry?.type === 'MultiPolygon') coordinates = coordinates?.[0];
+      const centroid = getCentroid(coordinates);
+      if (!centroid) return;
+
+      const popup = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = `${countyName}: ${issues.length} voter issue${issues.length === 1 ? '' : 's'}`;
+      const list = document.createElement('ul');
+      list.style.margin = '8px 0 0';
+      list.style.paddingLeft = '18px';
+      issues.slice(0, 6).forEach((title) => {
+        const item = document.createElement('li');
+        item.textContent = title;
+        list.appendChild(item);
+      });
+      popup.append(heading, list);
+
+      L.current.marker([centroid[1], centroid[0]], {
+        icon: L.current.divIcon({
+          className: '',
+          html: `<div style="font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(15,23,42,.6))">🚩</div>`,
+          iconSize: [32, 34],
+          iconAnchor: [6, 31],
+        }),
+        zIndexOffset: 1200,
+        title: `${issues.length} voter issue${issues.length === 1 ? '' : 's'} in ${countyName} County`,
+      }).addTo(issueFlagsRef.current).bindPopup(popup);
+    });
+
     return () => {
       // Cleanup
     };
-  }, [geoData, driftData, hoveredCounty, getColor, onCountyClick]);
+  }, [geoData, driftData, hoveredCounty, getColor, onCountyClick, countyIssues]);
 
   if (loading) {
     return (
@@ -292,6 +382,10 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-blue-500 border border-blue-700"></div>
             <span className="text-slate-700">Dem Gains</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-lg leading-none">🚩</span>
+            <span className="text-slate-700">Voter issue</span>
           </div>
         </div>
       </div>

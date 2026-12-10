@@ -11,11 +11,14 @@ interface VoterIssue {
   what_they_say?: string
   resolution_suggestion?: string
   mention_count?: number
-  state_mentions?: number
+  community_reports?: number
   county_outreach?: number
   county_feedback?: number
   level?: 'local' | 'state' | 'national'
   county?: string | null
+  source_type?: string
+  citation_title?: string | null
+  citation_url?: string | null
 }
 
 interface VoterIssueHubProps {
@@ -37,6 +40,7 @@ const getEngagementRank = (points: number) =>
   [...engagementRanks].reverse().find((rank) => points >= rank.min) || engagementRanks[0]
 
 export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
+  const [activeUserId, setActiveUserId] = useState<string | null>(userId)
   const [issues, setIssues] = useState<VoterIssue[]>([])
   const [priorities, setPriorities] = useState<Record<string, number>>({})
   const [selectedIssue, setSelectedIssue] = useState<string | null>(null)
@@ -54,14 +58,32 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }>({ points: 0, countyRank: null, stateRank: null })
 
   useEffect(() => {
-    if (!userId) {
+    const supabase = createClient()
+    let active = true
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (active) setActiveUserId(user?.id || userId)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setActiveUserId(session?.user.id || null)
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [userId])
+
+  useEffect(() => {
+    if (!activeUserId) {
       return
     }
 
     let active = true
     const supabase = createClient()
     Promise.all([
-      supabase.from('profiles').select('id,county,points').eq('id', userId).maybeSingle(),
+      supabase.from('profiles').select('id,county,points').eq('id', activeUserId).maybeSingle(),
       supabase.from('profiles').select('id,county,points').eq('county', county).order('points', { ascending: false }),
       supabase.from('profiles').select('id,points').order('points', { ascending: false }),
     ]).then(([profileResult, countyResult, stateResult]) => {
@@ -69,8 +91,8 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       const points = profileResult.data?.points || 0
       const countyProfiles = countyResult.data || []
       const stateProfiles = stateResult.data || []
-      const countyRank = countyProfiles.findIndex((profile) => profile.id === userId)
-      const stateRank = stateProfiles.findIndex((profile) => profile.id === userId)
+      const countyRank = countyProfiles.findIndex((profile) => profile.id === activeUserId)
+      const stateRank = stateProfiles.findIndex((profile) => profile.id === activeUserId)
       setEngagement({
         points,
         countyRank: countyRank >= 0 ? countyRank + 1 : null,
@@ -83,7 +105,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
     return () => {
       active = false
     }
-  }, [county, userId])
+  }, [county, activeUserId])
 
   const loadIssues = async () => {
     setLoading(true)
@@ -91,6 +113,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       const response = await fetch(`/api/concerns?county=${encodeURIComponent(county)}`)
       if (!response.ok) throw new Error('Failed to load voter concerns')
       const data = await response.json()
+      if (data.user_id) setActiveUserId(data.user_id)
       setIssues(data.issues || [])
       const ranked: Record<string, number> = {}
       for (const priority of data.priorities || []) ranked[priority.concern_id] = priority.rank
@@ -111,6 +134,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       })
       .then((data) => {
         if (!active) return
+        if (data.user_id) setActiveUserId(data.user_id)
         setIssues(data.issues || [])
         const ranked: Record<string, number> = {}
         for (const priority of data.priorities || []) ranked[priority.concern_id] = priority.rank
@@ -139,7 +163,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const rankIssue = async (concernId: string, rankDelta: number) => {
-    if (!userId) return
+    if (!activeUserId) return
     const currentRank = priorities[concernId]
     const nextRank = currentRank
       ? Math.max(1, Math.min(20, currentRank + rankDelta))
@@ -155,7 +179,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const addIssue = async () => {
-    if (!userId) return
+    if (!activeUserId) return
     if (newIssue.trim().length < 3) {
       setStatus('Enter an issue title')
       return
@@ -169,7 +193,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       })
       setNewIssue('')
       setNewIssueDetails('')
-      setStatus('Issue added and visible in the county')
+      setStatus('Issue added. It is shared statewide, and the county map flag will update in the next daily refresh.')
       await loadIssues()
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Unable to add issue')
@@ -177,7 +201,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const logOutreach = async (concernId: string) => {
-    if (!userId) return
+    if (!activeUserId) return
     try {
       await submitAction({
         action: 'outreach',
@@ -197,7 +221,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const logFeedback = async (concernId: string) => {
-    if (!userId) return
+    if (!activeUserId) return
     if (feedback.trim().length < 3) {
       setStatus('Enter voter feedback')
       return
@@ -213,7 +237,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const logEngagementMetric = async (action: 'education' | 'share' | 'referral') => {
-    if (!userId) return
+    if (!activeUserId) return
     try {
       await submitAction({ action, metadata: { source: 'voter_issue_hub' } })
       const labels = { education: 'Education completed', share: 'Issue shared', referral: 'Referral logged' }
@@ -232,7 +256,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Voter priorities</p>
           <h2 className="mt-1 text-2xl font-black text-white">County issues and outreach</h2>
         </div>
-        {userId && <span className="text-xs font-bold text-amber-200">{rankedCount} priorities ranked</span>}
+        {activeUserId && <span className="text-xs font-bold text-amber-200">{rankedCount} priorities ranked</span>}
       </div>
 
       {status && (
@@ -241,7 +265,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         </div>
       )}
 
-      {userId && (
+      {activeUserId && (
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
           <div className="rounded-lg border border-amber-400/40 bg-amber-950/20 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Community rank</p>
@@ -269,7 +293,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         </div>
       )}
 
-      {userId && (
+      {activeUserId && (
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
@@ -295,7 +319,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         </div>
       )}
 
-      {!userId && (
+      {!activeUserId && (
         <Link
           href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
           className="mt-4 inline-block rounded-lg border-2 border-blue-500 px-4 py-3 font-bold text-blue-200 hover:bg-blue-950/40"
@@ -311,7 +335,6 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {issues.map((issue) => {
-                const flags = Math.min(12, Math.floor((issue.state_mentions || 0) / 10))
                 const rank = priorities[issue.id]
                 return (
                   <article
@@ -326,9 +349,12 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                            {issue.level === 'local' ? `${county} County` : issue.level === 'state' ? 'Georgia statewide' : 'National'}
+                            {issue.level === 'local' ? `${issue.county || 'Local'} County` : issue.level === 'state' ? 'Georgia statewide' : 'National'}
                           </p>
-                          <h3 className="mt-1 font-black text-white">{issue.concern_topic}</h3>
+                          <h3 className="mt-1 font-black text-white">
+                            {issue.level === 'local' && <span className="mr-2" title="Public red flag voter issue">🚩</span>}
+                            {issue.concern_topic}
+                          </h3>
                         </div>
                         {rank && (
                           <span className="rounded-full bg-amber-400 px-2 py-1 text-xs font-black text-slate-950">
@@ -337,9 +363,20 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                         )}
                       </div>
                       {issue.description && <p className="mt-2 text-xs leading-relaxed text-slate-300">{issue.description}</p>}
+                      {issue.citation_title && issue.citation_url && (
+                        <a
+                          href={issue.citation_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 block text-xs font-bold text-cyan-300 underline underline-offset-2"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          Source: {issue.citation_title}
+                        </a>
+                      )}
                       <div className="mt-3 flex flex-wrap gap-2 text-xs">
                         <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
-                          State mentions: {issue.state_mentions || 0}
+                          Community reports: {issue.community_reports || 0}
                         </span>
                         <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
                           County outreach: {issue.county_outreach || 0}
@@ -348,11 +385,6 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                           Feedback: {issue.county_feedback || 0}
                         </span>
                       </div>
-                      {flags > 0 && (
-                        <p className="mt-2 text-sm" title={`${flags} statewide issue crosses`}>
-                          {Array.from({ length: flags }).map((_, flagIndex) => <span key={flagIndex}>✚ </span>)}
-                        </p>
-                      )}
                     </button>
 
                     {selectedIssue === issue.id && (
@@ -369,7 +401,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                           </p>
                         )}
 
-                        {userId ? (
+                        {activeUserId ? (
                           <>
                             <div className="flex gap-2">
                               <button
@@ -436,9 +468,9 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         <aside className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
           <h3 className="font-black text-white">Add an issue</h3>
           <p className="mt-1 text-xs text-slate-400">
-            Add a concern raised by a voter. It becomes visible across county, state, and national views.
+            Add a concern raised by a voter. It is shared across county views and marked as community feedback.
           </p>
-          {userId ? (
+          {activeUserId ? (
             <div className="mt-4 space-y-3">
               <input
                 value={newIssue}
