@@ -1,7 +1,12 @@
 import Link from 'next/link'
 import { ConcernsAdminDashboard } from '@/components/ConcernsAdminDashboard'
+import { getAdminUser } from '@/lib/admin'
+import { redirect } from 'next/navigation'
 
-export default function AdminConcernsPage() {
+export default async function AdminConcernsPage() {
+  const user = await getAdminUser()
+  if (!user) redirect('/auth/login?returnTo=/admin/concerns')
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header with Back Button */}

@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic'
 import { ChevronRight, MapPin, TrendingUp, Users, BookOpen, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
 
 const GeorgiaCountyMapLeaflet = dynamic(
   () => import('@/components/GeorgiaCountyMapLeaflet'),
@@ -14,7 +13,23 @@ const GeorgiaCountyMapLeaflet = dynamic(
 
 export default function HomePage() {
   const [electionData, setElectionData] = useState<Record<string, any>>({})
+  const [isAdmin, setIsAdmin] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/admin/session')
+      .then((response) => response.ok ? response.json() : { isAdmin: false })
+      .then((data) => {
+        if (active) setIsAdmin(Boolean(data.isAdmin))
+      })
+      .catch(() => {
+        if (active) setIsAdmin(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleCountyClick = (county: string) => {
     router.push(`/dashboard/${encodeURIComponent(county)}`)
@@ -37,6 +52,11 @@ export default function HomePage() {
           <nav className="hidden md:flex items-center gap-8">
             <a href="#map" className="text-slate-700 hover:text-red-600 transition font-semibold">View Map</a>
             <a href="#features" className="text-slate-700 hover:text-red-600 transition font-semibold">Features</a>
+            {isAdmin && (
+              <Link href="/admin/concerns" className="text-slate-700 hover:text-red-600 transition font-semibold">
+                Admin
+              </Link>
+            )}
           </nav>
           <Link
             href="/auth/login"

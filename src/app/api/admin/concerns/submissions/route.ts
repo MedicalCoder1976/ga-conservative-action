@@ -5,6 +5,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
+import { getAdminUser } from '@/lib/admin';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,6 +15,9 @@ const supabase = createClient(
 // GET /api/admin/concerns/submissions
 export async function GET(request: NextRequest) {
   try {
+    if (!await getAdminUser()) {
+      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+    }
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status') || 'pending';
 
@@ -35,6 +39,9 @@ export async function GET(request: NextRequest) {
 // Approve or reject submissions
 export async function PATCH(request: NextRequest) {
   try {
+    if (!await getAdminUser()) {
+      return NextResponse.json({ error: 'Admin access required' }, { status: 403 });
+    }
     const body = await request.json();
     const { submissionId, status, linkedConcernId } = body;
 

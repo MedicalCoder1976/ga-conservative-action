@@ -19,6 +19,11 @@ interface VoterIssue {
   source_type?: string
   citation_title?: string | null
   citation_url?: string | null
+  left_perspective?: string
+  center_right_perspective?: string
+  perspective_disclaimer?: string
+  source_status?: string
+  source_checked_at?: string | null
 }
 
 interface VoterIssueHubProps {
@@ -46,6 +51,8 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   const [selectedIssue, setSelectedIssue] = useState<string | null>(null)
   const [newIssue, setNewIssue] = useState('')
   const [newIssueDetails, setNewIssueDetails] = useState('')
+  const [nextContactDate, setNextContactDate] = useState('')
+  const [contactMade, setContactMade] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [contactName, setContactName] = useState('')
   const [message, setMessage] = useState('')
@@ -190,10 +197,16 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         topic: newIssue.trim(),
         description: newIssueDetails.trim(),
         what_they_say: newIssueDetails.trim(),
+        next_contact_date: nextContactDate || null,
+        contact_made: contactMade,
       })
       setNewIssue('')
       setNewIssueDetails('')
-      setStatus('Issue added. It is shared statewide, and the county map flag will update in the next daily refresh.')
+      setNextContactDate('')
+      setContactMade(false)
+      setStatus(contactMade
+        ? 'Issue and completed contact logged. 25 points awarded; the county flag refreshes daily.'
+        : 'Issue added. It is shared statewide, and the county map flag will update in the next daily refresh.')
       await loadIssues()
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Unable to add issue')
@@ -401,6 +414,34 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                           </p>
                         )}
 
+                        <div className="rounded-lg border border-cyan-500/40 bg-slate-950/60 p-3">
+                          <p className="text-xs font-black uppercase tracking-wide text-cyan-200">
+                            Weekly policy perspectives
+                          </p>
+                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            <div className="rounded border border-blue-500/30 bg-blue-950/20 p-3">
+                              <p className="text-xs font-black text-blue-200">Left-leaning approach</p>
+                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                                {issue.left_perspective}
+                              </p>
+                            </div>
+                            <div className="rounded border border-red-500/30 bg-red-950/20 p-3">
+                              <p className="text-xs font-black text-red-200">Center-right approach</p>
+                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                                {issue.center_right_perspective}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="mt-3 text-[11px] leading-relaxed text-amber-200">
+                            Disclaimer: {issue.perspective_disclaimer}
+                          </p>
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            Source check: {issue.source_checked_at
+                              ? `${issue.source_status}; ${new Date(issue.source_checked_at).toLocaleDateString()}`
+                              : 'official source scheduled for the next weekly check'}
+                          </p>
+                        </div>
+
                         {activeUserId ? (
                           <>
                             <div className="flex gap-2">
@@ -484,6 +525,27 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                 placeholder="What are voters saying?"
                 className="min-h-24 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
               />
+              <label className="block text-xs font-bold text-slate-300">
+                Next contact date
+                <input
+                  type="date"
+                  value={nextContactDate}
+                  onChange={(event) => setNextContactDate(event.target.value)}
+                  className="mt-2 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                />
+              </label>
+              <label className="flex items-start gap-3 rounded border border-green-500/30 bg-green-950/20 p-3 text-xs text-slate-200">
+                <input
+                  type="checkbox"
+                  checked={contactMade}
+                  onChange={(event) => setContactMade(event.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  Contact already completed
+                  <span className="mt-1 block text-green-300">Adds 15 contact points and records a second report.</span>
+                </span>
+              </label>
               <button
                 type="button"
                 onClick={addIssue}
