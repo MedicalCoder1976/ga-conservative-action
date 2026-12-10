@@ -47,7 +47,9 @@ export async function GET(request: NextRequest) {
     }
 
     const result = sourceStatus === 'available'
-      ? await supabase.from('voter_concerns').update({ updated_at: new Date().toISOString() }).eq('id', concern.id)
+      ? await supabase.from('voter_concerns').update({
+        related_activity_type: `source-checked:${new Date().toISOString()}`,
+      }).eq('id', concern.id)
       : { error: null }
 
     return {

@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const supabase = getServiceClient()
     const auth = await createServerClient()
     const { data: { user } } = await auth.auth.getUser()
-    const concernFields = 'id,concern_topic,description,what_they_say,mention_count,level,county,frequency,impact_score,is_trending,source_type,created_at,updated_at' as const
+    const concernFields = 'id,concern_topic,description,what_they_say,mention_count,level,county,frequency,impact_score,is_trending,source_type,related_activity_type' as const
 
     const [national, state, local] = await Promise.all([
       supabase.from('voter_concerns').select(concernFields).eq('level', 'national').in('source_type', ['community_feedback', 'admin_entry']).order('created_at', { ascending: false }),
@@ -76,6 +76,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       issues: combine.map((item) => {
         const perspectives = buildIssuePerspectives(item.concern_topic)
+        const sourceCheck = item.related_activity_type?.match(/^source-checked:(.+)$/)?.[1] || null
         return {
           ...item,
           citation_title: item.source_type === 'admin_entry' ? voterIssueCitations[item.concern_topic]?.title || null : null,
@@ -85,10 +86,10 @@ export async function GET(request: NextRequest) {
           perspective_disclaimer: perspectiveDisclaimer,
           source_status: item.source_type !== 'admin_entry'
             ? 'community_report'
-            : item.updated_at !== item.created_at
+            : sourceCheck
               ? 'official_source_checked'
               : 'weekly_check_scheduled',
-          source_checked_at: item.source_type === 'admin_entry' && item.updated_at !== item.created_at ? item.updated_at : null,
+          source_checked_at: item.source_type === 'admin_entry' ? sourceCheck : null,
           community_reports: item.mention_count || 0,
           county_outreach: outreachTotals.get(item.id) || 0,
           county_feedback: feedbackTotals.get(item.id) || 0,
