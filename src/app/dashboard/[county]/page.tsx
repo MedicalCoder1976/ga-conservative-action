@@ -346,8 +346,9 @@ function CountyDashboardContent() {
           <div className="overflow-hidden rounded-xl border-2 border-slate-600/50 bg-slate-800/60">
             <div className="flex items-center justify-between border-b border-slate-700 px-5 py-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">County command map</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">Campaign territory</p>
                 <h2 className="mt-1 text-xl font-black text-white">{decodedCounty} County</h2>
+                <p className="mt-1 text-xs text-slate-400">Your local concerns become activity flags here.</p>
               </div>
               <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-300">
                 {score} activity pts
@@ -358,25 +359,31 @@ function CountyDashboardContent() {
 
           <aside className="flex flex-col gap-4">
             <div className="rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Top voter priorities</p>
-              <p className="mt-1 text-xs text-slate-400">Statewide exit and voter polls, applied to every county</p>
-              <div className="mt-4 space-y-2">
-                {(polls.length > 0
-                  ? polls.slice(0, 4).map((poll) => poll.question)
-                  : ['Economy and jobs', 'Election integrity', 'Education and parental rights', 'Crime and public safety']
-                ).map((issue, index) => (
-                  <button
-                    key={issue}
-                    type="button"
-                    className="flex w-full items-center gap-3 rounded-lg border border-slate-600 bg-slate-900/50 px-3 py-3 text-left text-sm font-bold text-slate-100 hover:border-amber-400 transition"
-                  >
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">How to play</p>
+              <h2 className="mt-1 text-xl font-black text-white">Build a listening campaign</h2>
+              <div className="mt-4 space-y-3">
+                {[
+                  ['1', 'Choose an issue', 'Start with the concern voters are most likely to discuss.'],
+                  ['2', 'Talk to 3 voters', 'Use the issue card as a conversation prompt.'],
+                  ['3', 'Capture 2 notes', 'Record what people actually say, in their own words.'],
+                ].map(([step, title, detail]) => (
+                  <div key={step} className="flex gap-3 rounded-lg border border-slate-600 bg-slate-900/50 p-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950">
-                      {index + 1}
+                      {step}
                     </span>
-                    <span>{issue}</span>
-                  </button>
+                    <div>
+                      <p className="text-sm font-black text-slate-100">{title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-400">{detail}</p>
+                    </div>
+                  </div>
                 ))}
               </div>
+              <a
+                href="#county-mission"
+                className="mt-4 block rounded-lg bg-amber-400 px-4 py-3 text-center text-sm font-black text-slate-950 hover:bg-amber-300 transition"
+              >
+                Open this county&apos;s mission
+              </a>
             </div>
 
             {!data.user && (
@@ -390,7 +397,11 @@ function CountyDashboardContent() {
           </aside>
         </section>
 
-        <VoterIssueHub county={decodedCounty} userId={data.user?.id || null} />
+        <VoterIssueHub
+          county={decodedCounty}
+          userId={data.user?.id || null}
+          onProgress={refreshCountyData}
+        />
 
         {/* Voter Drift Progress */}
         <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">

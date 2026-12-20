@@ -45,10 +45,10 @@ export async function GET(request: NextRequest) {
 
     const [outreach, feedback] = await Promise.all([
       county
-        ? supabase.from('voter_issue_outreach').select('concern_id').eq('county', county)
+        ? supabase.from('voter_issue_outreach').select('concern_id,user_id').eq('county', county)
         : Promise.resolve({ data: [], error: null }),
       county
-        ? supabase.from('voter_issue_feedback').select('concern_id').eq('county', county)
+        ? supabase.from('voter_issue_feedback').select('concern_id,user_id').eq('county', county)
         : Promise.resolve({ data: [], error: null }),
     ])
     const outreachTotals = new Map<string, number>()
@@ -58,6 +58,18 @@ export async function GET(request: NextRequest) {
     const feedbackTotals = new Map<string, number>()
     for (const row of feedback.data || []) {
       feedbackTotals.set(row.concern_id, (feedbackTotals.get(row.concern_id) || 0) + 1)
+    }
+    const myOutreachTotals = new Map<string, number>()
+    const myFeedbackTotals = new Map<string, number>()
+    if (user) {
+      for (const row of outreach.data || []) {
+        if (row.user_id !== user.id) continue
+        myOutreachTotals.set(row.concern_id, (myOutreachTotals.get(row.concern_id) || 0) + 1)
+      }
+      for (const row of feedback.data || []) {
+        if (row.user_id !== user.id) continue
+        myFeedbackTotals.set(row.concern_id, (myFeedbackTotals.get(row.concern_id) || 0) + 1)
+      }
     }
 
     // Community-feedback local issues belong only to the county that raised them.
@@ -101,6 +113,8 @@ export async function GET(request: NextRequest) {
           community_reports: item.mention_count || 0,
           county_outreach: outreachTotals.get(item.id) || 0,
           county_feedback: feedbackTotals.get(item.id) || 0,
+          my_county_outreach: myOutreachTotals.get(item.id) || 0,
+          my_county_feedback: myFeedbackTotals.get(item.id) || 0,
         }
       }),
       priorities,

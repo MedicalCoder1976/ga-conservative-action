@@ -14,6 +14,8 @@ interface VoterIssue {
   community_reports?: number
   county_outreach?: number
   county_feedback?: number
+  my_county_outreach?: number
+  my_county_feedback?: number
   level?: 'local' | 'state' | 'national'
   county?: string | null
   source_type?: string
@@ -29,6 +31,7 @@ interface VoterIssue {
 interface VoterIssueHubProps {
   county: string
   userId: string | null
+  onProgress?: () => void | Promise<void>
 }
 
 const engagementRanks = [
@@ -44,7 +47,7 @@ const engagementRanks = [
 const getEngagementRank = (points: number) =>
   [...engagementRanks].reverse().find((rank) => points >= rank.min) || engagementRanks[0]
 
-export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
+export default function VoterIssueHub({ county, userId, onProgress }: VoterIssueHubProps) {
   const [activeUserId, setActiveUserId] = useState<string | null>(userId)
   const [issues, setIssues] = useState<VoterIssue[]>([])
   const [priorities, setPriorities] = useState<Record<string, number>>({})
@@ -130,6 +133,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
     } finally {
       setLoading(false)
     }
+    await onProgress?.()
   }
 
   useEffect(() => {
@@ -261,15 +265,42 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
   }
 
   const rankedCount = Object.keys(priorities).length
+  const featuredIssue = issues.find((issue) => issue.id === selectedIssue)
+    || issues.find((issue) => priorities[issue.id])
+    || issues[0]
+  const outreachCount = issues.reduce((total, issue) => total + (issue.my_county_outreach || 0), 0)
+  const feedbackCount = issues.reduce((total, issue) => total + (issue.my_county_feedback || 0), 0)
+  const missionSteps = [
+    { label: 'Choose a voter issue', complete: rankedCount > 0 },
+    { label: 'Talk with 3 voters', complete: outreachCount >= 3, progress: `${Math.min(outreachCount, 3)}/3` },
+    { label: 'Capture 2 voter notes', complete: feedbackCount >= 2, progress: `${Math.min(feedbackCount, 2)}/2` },
+  ]
+  const completedSteps = missionSteps.filter((step) => step.complete).length
+  const missionPercent = Math.round((completedSteps / missionSteps.length) * 100)
+
+  const startMission = async () => {
+    if (!featuredIssue) {
+      setStatus('Add the first local issue to start this county mission')
+      return
+    }
+    setSelectedIssue(featuredIssue.id)
+    if (!priorities[featuredIssue.id]) {
+      await rankIssue(featuredIssue.id, 0)
+    }
+    document.getElementById(`issue-${featuredIssue.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   return (
-    <section className="mb-8 rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-6">
+    <section id="county-mission" className="mb-8 rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Voter priorities</p>
-          <h2 className="mt-1 text-2xl font-black text-white">County issues and outreach</h2>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">County campaign</p>
+          <h2 className="mt-1 text-2xl font-black text-white">{county} Listening Campaign</h2>
+          <p className="mt-1 text-sm text-slate-300">Choose one concern, listen to voters, and turn what you hear into county progress.</p>
         </div>
-        {activeUserId && <span className="text-xs font-bold text-amber-200">{rankedCount} priorities ranked</span>}
+        <span className="rounded-full border border-amber-400/50 bg-amber-950/40 px-3 py-1 text-xs font-black text-amber-200">
+          {completedSteps === missionSteps.length ? 'Mission complete' : `${missionPercent}% complete`}
+        </span>
       </div>
 
       {status && (
@@ -279,54 +310,52 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       )}
 
       {activeUserId && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-amber-400/40 bg-amber-950/20 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Community rank</p>
-            <p className="mt-1 text-lg font-black text-white">{getEngagementRank(engagement.points).name}</p>
-            <p className="mt-1 text-xs text-slate-300">{engagement.points} points</p>
+        <div className="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/45 p-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Mission objective</p>
+              <p className="mt-1 font-black text-white">Listen to three voters and capture two useful notes.</p>
+              <p className="mt-1 text-xs text-slate-400">
+                {getEngagementRank(engagement.points).name} · {engagement.points} points
+                {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={startMission}
+              className="shrink-0 rounded-lg bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-300 transition"
+            >
+              {completedSteps === missionSteps.length ? 'Review mission' : rankedCount > 0 ? 'Continue mission' : 'Start mission'}
+            </button>
           </div>
-          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">County rank</p>
-            <p className="mt-1 text-lg font-black text-white">
-              {engagement.countyRank ? `#${engagement.countyRank}` : 'Not ranked'}
-            </p>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800" aria-label={`Mission ${missionPercent}% complete`}>
+            <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${missionPercent}%` }} />
           </div>
-          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Georgia rank</p>
-            <p className="mt-1 text-lg font-black text-white">
-              {engagement.stateRank ? `#${engagement.stateRank}` : 'Not ranked'}
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">Earn points</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-300">
-              Feedback +5 · Outreach +10 · Issue +10 · Rank +5 · Education +15 · Share +5 · Referral +25
-            </p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            {missionSteps.map((step, index) => (
+              <div key={step.label} className={`rounded-lg border p-3 ${step.complete ? 'border-green-500/50 bg-green-950/20' : 'border-slate-700 bg-slate-900/50'}`}>
+                <div className="flex items-center gap-2">
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-black ${step.complete ? 'bg-green-500 text-slate-950' : 'bg-slate-700 text-slate-200'}`}>
+                    {step.complete ? '✓' : index + 1}
+                  </span>
+                  <p className="text-xs font-bold text-slate-100">{step.label}</p>
+                  {step.progress && <span className="ml-auto text-xs font-black text-amber-200">{step.progress}</span>}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {activeUserId && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => logEngagementMetric('education')}
-            className="rounded-lg border border-cyan-500/60 bg-cyan-950/30 px-3 py-2 text-xs font-bold text-cyan-100"
-          >
-            Complete education +15
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          <button type="button" onClick={() => logEngagementMetric('education')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-cyan-400 hover:text-cyan-100">
+            Study the issue +15
           </button>
-          <button
-            type="button"
-            onClick={() => logEngagementMetric('share')}
-            className="rounded-lg border border-green-500/60 bg-green-950/30 px-3 py-2 text-xs font-bold text-green-100"
-          >
+          <button type="button" onClick={() => logEngagementMetric('share')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-green-400 hover:text-green-100">
             Share an issue +5
           </button>
-          <button
-            type="button"
-            onClick={() => logEngagementMetric('referral')}
-            className="rounded-lg border border-purple-500/60 bg-purple-950/30 px-3 py-2 text-xs font-bold text-purple-100"
-          >
+          <button type="button" onClick={() => logEngagementMetric('referral')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-purple-400 hover:text-purple-100">
             Refer a voter +25
           </button>
         </div>
@@ -351,6 +380,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                 const rank = priorities[issue.id]
                 return (
                   <article
+                    id={`issue-${issue.id}`}
                     key={issue.id}
                     className={`rounded-lg border p-4 ${selectedIssue === issue.id ? 'border-amber-400 bg-amber-950/20' : 'border-slate-600 bg-slate-900/50'}`}
                   >
@@ -450,14 +480,14 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                                 onClick={() => rankIssue(issue.id, -1)}
                                 className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
                               >
-                                ↑ Rank
+                                Raise priority
                               </button>
                               <button
                                 type="button"
                                 onClick={() => rankIssue(issue.id, 1)}
                                 className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
                               >
-                                ↓ Rank
+                                Lower priority
                               </button>
                             </div>
                             <input
@@ -478,14 +508,14 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
                                 onClick={() => logFeedback(issue.id)}
                                 className="rounded bg-amber-500 px-3 py-2 text-xs font-black text-slate-950"
                               >
-                                Capture feedback
+                                Save voter note +5
                               </button>
                               <button
                                 type="button"
                                 onClick={() => logOutreach(issue.id)}
                                 className="rounded bg-green-600 px-3 py-2 text-xs font-black text-white"
                               >
-                                Log voter contact
+                                Log voter contact +10
                               </button>
                             </div>
                           </>
