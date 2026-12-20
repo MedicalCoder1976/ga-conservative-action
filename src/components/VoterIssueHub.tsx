@@ -206,7 +206,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
       setContactMade(false)
       setStatus(contactMade
         ? 'Issue and completed contact logged. 25 points awarded; the county flag refreshes daily.'
-        : 'Issue added. It is shared statewide, and the county map flag will update in the next daily refresh.')
+        : `Issue added to ${county} County. The county map flag will update in the next daily refresh.`)
       await loadIssues()
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Unable to add issue')
@@ -509,7 +509,7 @@ export default function VoterIssueHub({ county, userId }: VoterIssueHubProps) {
         <aside className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
           <h3 className="font-black text-white">Add an issue</h3>
           <p className="mt-1 text-xs text-slate-400">
-            Add a concern raised by a voter. It is shared across county views and marked as community feedback.
+            Add a concern raised by a voter. It is saved to {county} County and marked as community feedback.
           </p>
           {activeUserId ? (
             <div className="mt-4 space-y-3">

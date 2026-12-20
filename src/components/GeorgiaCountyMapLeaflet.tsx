@@ -56,7 +56,7 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
   useEffect(() => {
     let active = true;
     const fetchIssues = async () => {
-      const snapshotKey = 'ga-issues:v2:statewide:flags';
+      const snapshotKey = 'ga-issues:v3:statewide:flags';
       const today = localDateKey();
       try {
         const cached = window.localStorage.getItem(snapshotKey);

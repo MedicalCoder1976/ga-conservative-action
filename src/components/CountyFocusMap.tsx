@@ -134,7 +134,7 @@ export default function CountyFocusMap({ county }: CountyFocusMapProps) {
     let active = true
 
     const loadIssues = async () => {
-      const snapshotKey = `ga-issues:v2:${county.toLowerCase()}:flags`
+      const snapshotKey = `ga-issues:v3:${county.toLowerCase()}:flags`
       const today = localDateKey()
       try {
         const cached = window.localStorage.getItem(snapshotKey)

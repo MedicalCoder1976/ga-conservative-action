@@ -60,8 +60,15 @@ export async function GET(request: NextRequest) {
       feedbackTotals.set(row.concern_id, (feedbackTotals.get(row.concern_id) || 0) + 1)
     }
 
-    // Local issues are intentionally shared so every county sees the same statewide feed.
-    const combine = [...(local.data || [])].filter((item) =>
+    // Community-feedback local issues belong only to the county that raised them.
+    // Statewide and national issues are still included in every county feed.
+    const countyKey = county?.trim().toLowerCase()
+    const countyLocalIssues = county
+      ? (local.data || []).filter((item) =>
+          item.county?.trim().toLowerCase() === countyKey
+        )
+      : (local.data || [])
+    const combine = countyLocalIssues.filter((item) =>
       item.source_type !== 'admin_entry' || Boolean(voterIssueCitations[item.concern_topic])
     )
     const topics = new Set(combine.map((item) => item.concern_topic))
