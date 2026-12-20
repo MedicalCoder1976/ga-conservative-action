@@ -3,6 +3,7 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { voterIssueCitations } from '@/lib/voter-issue-citations'
 import { buildIssuePerspectives, perspectiveDisclaimer } from '@/lib/voter-issue-perspectives'
+import { ensureUserProfile } from '@/lib/supabase/profile-service'
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -117,6 +118,7 @@ export async function POST(request: NextRequest) {
     if (!county) return NextResponse.json({ error: 'County is required' }, { status: 400 })
 
     const supabase = getServiceClient()
+    await ensureUserProfile(supabase, user)
 
     if (body.action === 'add_issue') {
       const topic = typeof body.topic === 'string' ? body.topic.trim() : ''

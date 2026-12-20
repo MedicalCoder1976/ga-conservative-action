@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { ensureUserProfile } from '@/lib/supabase/profile-service'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -26,7 +28,7 @@ export async function GET(request: NextRequest) {
         throw new Error('Failed to initialize Supabase client')
       }
       
-      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+      const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
       
       if (exchangeError) {
         console.error('Exchange code error:', exchangeError)
@@ -34,6 +36,18 @@ export async function GET(request: NextRequest) {
         redirectUrl.searchParams.set('error', 'auth_error')
         redirectUrl.searchParams.set('error_description', exchangeError.message)
         return NextResponse.redirect(redirectUrl)
+      }
+
+      if (data.user) {
+        const serviceUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+        if (!serviceUrl || !serviceKey) {
+          throw new Error('Missing Supabase admin credentials')
+        }
+        const admin = createServiceClient(serviceUrl, serviceKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        })
+        await ensureUserProfile(admin, data.user)
       }
       
       return NextResponse.redirect(new URL(returnTo, request.url))

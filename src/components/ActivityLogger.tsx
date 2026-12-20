@@ -9,6 +9,7 @@ import {
   updateCountyScore,
 } from '@/lib/activity-service'
 import type { SuggestedActivity } from '@/lib/types'
+import { ensureUserProfile } from '@/lib/supabase/profile-service'
 
 interface ActivityLoggerProps {
   userId: string
@@ -33,8 +34,75 @@ export default function ActivityLogger({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    fetchSuggestedActivities()
-  }, [county])
+    const syncGuestActivities = async () => {
+      const stored = localStorage.getItem('guestActivities')
+      if (!stored) return
+
+      let guestActivities: Array<{
+        id: string
+        county: string
+        activityType: string
+        points: number
+        notes?: string
+        photo?: string
+      }>
+
+      try {
+        const parsed: unknown = JSON.parse(stored)
+        if (!Array.isArray(parsed)) return
+        guestActivities = parsed
+      } catch {
+        return
+      }
+
+      if (guestActivities.length === 0) return
+      setLoading(true)
+      setError(null)
+
+      try {
+        const supabase = createClient()
+        const { data: { user }, error: userError } = await supabase.auth.getUser()
+        if (userError || !user) throw userError || new Error('Please sign in again')
+        await ensureUserProfile(supabase, user)
+
+        const remaining = [...guestActivities]
+        for (const entry of guestActivities) {
+          if (!entry.photo?.startsWith('data:')) {
+            throw new Error('A saved activity photo could not be restored')
+          }
+
+          const blob = await (await fetch(entry.photo)).blob()
+          const extension = blob.type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg'
+          const file = new File([blob], `saved-activity.${extension}`, { type: blob.type })
+          const photoUrl = await uploadActivityPhoto(file, userId)
+          await logActivity({
+            userId,
+            county: entry.county,
+            activityType: entry.activityType,
+            points: entry.points,
+            notes: entry.notes,
+          }, photoUrl)
+          remaining.shift()
+          localStorage.setItem('guestActivities', JSON.stringify(remaining))
+          await updateUserPoints(userId, entry.points)
+          await updateCountyScore(entry.county, entry.points)
+        }
+
+        localStorage.removeItem('guestActivities')
+        setSuccess(true)
+        onSuccess?.()
+        setTimeout(() => setSuccess(false), 3000)
+      } catch (err) {
+        setError(
+          `Unable to sync saved activities: ${err instanceof Error ? err.message : 'Unknown error'}`
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    syncGuestActivities()
+  }, [userId, onSuccess])
 
   const fetchSuggestedActivities = async () => {
     try {
@@ -56,6 +124,10 @@ export default function ActivityLogger({
       )
     }
   }
+
+  useEffect(() => {
+    queueMicrotask(fetchSuggestedActivities)
+  }, [county])
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -98,6 +170,11 @@ export default function ActivityLogger({
       if (!activity) {
         throw new Error('Selected activity not found')
       }
+
+      const supabase = createClient()
+      const { data: { user }, error: userError } = await supabase.auth.getUser()
+      if (userError || !user) throw userError || new Error('Please sign in again')
+      await ensureUserProfile(supabase, user)
 
       // Upload photo
       const photoUrl = await uploadActivityPhoto(photo, userId)
