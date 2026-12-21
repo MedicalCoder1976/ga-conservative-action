@@ -60,6 +60,7 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   const [contactName, setContactName] = useState('')
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<string | null>(null)
+  const [quickNote, setQuickNote] = useState('')
   const [engagement, setEngagement] = useState<{
     points: number
     countyRank: number | null
@@ -269,6 +270,42 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
     })
   }
 
+  const quickContact = async (concernId: string) => {
+    if (!activeUserId) return
+    try {
+      await submitAction({
+        action: 'outreach',
+        concern_id: concernId,
+        activity_type: 'Voter conversation',
+        contact_name: '',
+        feedback: quickNote.trim(),
+      })
+      setQuickNote('')
+      setStatus(`🤝 Voter contact logged! +10 pts`)
+      await loadIssues()
+      await onProgress?.()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to log contact')
+    }
+  }
+
+  const quickSaveNote = async (concernId: string) => {
+    if (!activeUserId) return
+    if (quickNote.trim().length < 3) {
+      setStatus('Add a few words about what the voter said first')
+      return
+    }
+    try {
+      await submitAction({ action: 'feedback', concern_id: concernId, feedback: quickNote.trim() })
+      setQuickNote('')
+      setStatus('📝 Voter note saved! +5 pts')
+      await loadIssues()
+      await onProgress?.()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to save note')
+    }
+  }
+
   const rankedCount = Object.keys(priorities).length
   const featuredIssue = issues.find((issue) => issue.id === selectedIssue)
     || issues.find((issue) => priorities[issue.id])
@@ -292,7 +329,8 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
     if (!priorities[featuredIssue.id]) {
       await rankIssue(featuredIssue.id, 0)
     }
-    document.getElementById(`issue-${featuredIssue.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    // Scroll to the quick-action card, not the full issue list
+    document.getElementById('quick-action-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   return (
@@ -341,7 +379,13 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
               onClick={startMission}
               className="shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
             >
-              {completedSteps === missionSteps.length ? '🎉 Review mission' : rankedCount > 0 ? '▶ Continue mission' : '🚀 Start mission'}
+              {completedSteps === missionSteps.length
+                ? '🎉 Mission complete — review'
+                : !missionSteps[0].complete
+                  ? '🚀 Start mission → choose an issue'
+                  : !missionSteps[1].complete
+                    ? '🗣️ Next: talk to a voter'
+                    : '📝 Next: capture a note'}
             </button>
           </div>
           <div className="mt-4 h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
@@ -367,6 +411,53 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
               )
             })}
           </div>
+
+          {/* Inline quick-action card — reduces flow to 1 tap */}
+          {activeUserId && featuredIssue && missionSteps[0].complete && completedSteps < missionSteps.length && (
+            <div id="quick-action-card" className="mt-4 rounded-xl border-2 border-green-500/40 bg-gradient-to-br from-green-950/30 via-slate-900 to-slate-900 p-4 shadow-lg shadow-green-900/20">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-green-400">
+                    {!missionSteps[1].complete ? '🗣️ Next step: talk to a voter' : '📝 Next step: capture a note'}
+                  </p>
+                  <p className="mt-1 font-black text-white">{featuredIssue.concern_topic}</p>
+                  {featuredIssue.description && (
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-400">{featuredIssue.description}</p>
+                  )}
+                </div>
+                <span className="shrink-0 rounded-lg border border-green-500/40 bg-green-950/40 px-2 py-1 text-xs font-black text-green-200">
+                  {outreachCount}/3 contacts
+                </span>
+              </div>
+              <textarea
+                value={quickNote}
+                onChange={(event) => setQuickNote(event.target.value)}
+                placeholder="What did the voter say? (optional — add a note to earn +5 more)"
+                className="min-h-16 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-green-500/60 focus:outline-none"
+              />
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => quickContact(featuredIssue.id)}
+                  className="flex-1 rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 px-4 py-3 font-black text-white shadow-md shadow-green-900/40 transition hover:from-green-500 hover:to-emerald-400"
+                >
+                  🤝 Log voter contact +10
+                </button>
+                {quickNote.trim().length >= 3 && (
+                  <button
+                    type="button"
+                    onClick={() => quickSaveNote(featuredIssue.id)}
+                    className="rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 font-black text-slate-950 shadow-md shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
+                  >
+                    📝 +5
+                  </button>
+                )}
+              </div>
+              <p className="mt-2 text-center text-[10px] text-slate-500">
+                No name or detail required · tap once to log a contact
+              </p>
+            </div>
+          )}
         </div>
       )}
 
