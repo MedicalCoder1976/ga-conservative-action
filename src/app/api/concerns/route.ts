@@ -2,7 +2,7 @@ import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { voterIssueCitations } from '@/lib/voter-issue-citations'
-import { buildIssuePerspectives, perspectiveDisclaimer } from '@/lib/voter-issue-perspectives'
+import { buildIssuePerspectives } from '@/lib/voter-issue-perspectives'
 import { ensureUserProfile } from '@/lib/supabase/profile-service'
 
 function getServiceClient() {
@@ -101,9 +101,7 @@ export async function GET(request: NextRequest) {
           ...item,
           citation_title: item.source_type === 'admin_entry' ? voterIssueCitations[item.concern_topic]?.title || null : null,
           citation_url: item.source_type === 'admin_entry' ? voterIssueCitations[item.concern_topic]?.url || null : null,
-          left_perspective: perspectives.left,
           center_right_perspective: perspectives.centerRight,
-          perspective_disclaimer: perspectiveDisclaimer,
           source_status: item.source_type !== 'admin_entry'
             ? 'community_report'
             : sourceCheck
