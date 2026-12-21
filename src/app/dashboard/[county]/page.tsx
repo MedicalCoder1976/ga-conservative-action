@@ -326,17 +326,28 @@ function CountyDashboardContent() {
   const score = countyData?.activity_score ?? 0
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-red-950/10 to-slate-900 text-white">
       {/* Header */}
-      <header className="border-b border-red-600/50 bg-slate-900/80 backdrop-blur sticky top-0 z-50 shadow-lg">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-black text-white">{decodedCounty}</h1>
-            <p className="text-red-400 font-bold">Score: {score} points</p>
+      <header className="border-b border-red-500/40 bg-gradient-to-r from-red-950/70 via-slate-900/95 to-red-950/70 backdrop-blur sticky top-0 z-50 shadow-2xl shadow-red-900/30">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-red-800 text-2xl shadow-lg shadow-red-900/60">
+              🗺️
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-red-300">Georgia Campaign</p>
+              <h1 className="text-2xl font-black leading-tight text-white">{decodedCounty} County</h1>
+            </div>
           </div>
-          <Link href="/" className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold transition">
-            ← Back to Map
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border border-amber-400/40 bg-amber-950/40 px-4 py-2 text-center shadow-inner">
+              <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">Score</p>
+              <p className="text-xl font-black text-amber-300">{score} <span className="text-sm font-bold">pts</span></p>
+            </div>
+            <Link href="/" className="rounded-lg border border-red-500/60 bg-red-600 px-4 py-2 font-black text-white transition hover:bg-red-500 shadow-lg shadow-red-900/40">
+              ← Map
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -358,40 +369,45 @@ function CountyDashboardContent() {
           </div>
 
           <aside className="flex flex-col gap-4">
-            <div className="rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-5">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">How to play</p>
-              <h2 className="mt-1 text-xl font-black text-white">Build a listening campaign</h2>
-              <div className="mt-4 space-y-3">
+            <div className="rounded-xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-800 p-5 shadow-xl shadow-amber-900/20">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">🎯</span>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">How to play</p>
+                  <h2 className="text-lg font-black text-white">Listening Campaign</h2>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
                 {[
-                  ['1', 'Choose an issue', 'Start with the concern voters are most likely to discuss.'],
-                  ['2', 'Talk to 3 voters', 'Use the issue card as a conversation prompt.'],
-                  ['3', 'Capture 2 notes', 'Record what people actually say, in their own words.'],
-                ].map(([step, title, detail]) => (
-                  <div key={step} className="flex gap-3 rounded-lg border border-slate-600 bg-slate-900/50 p-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xs font-black text-slate-950">
+                  { step: '1', emoji: '🔍', title: 'Choose an issue', detail: 'Pick the concern voters are likely to care about.', color: 'border-red-500/40 bg-red-950/30 text-red-200', circle: 'bg-red-600' },
+                  { step: '2', emoji: '🗣️', title: 'Talk to 3 voters', detail: 'Use the issue card as a conversation prompt.', color: 'border-amber-500/40 bg-amber-950/30 text-amber-200', circle: 'bg-amber-500' },
+                  { step: '3', emoji: '📝', title: 'Capture 2 notes', detail: 'Record what people say in their own words.', color: 'border-green-500/40 bg-green-950/30 text-green-200', circle: 'bg-green-600' },
+                ].map(({ step, emoji, title, detail, color, circle }) => (
+                  <div key={step} className={`flex gap-3 rounded-lg border p-3 ${color}`}>
+                    <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black text-white ${circle}`}>
                       {step}
                     </span>
                     <div>
-                      <p className="text-sm font-black text-slate-100">{title}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-400">{detail}</p>
+                      <p className="text-sm font-black text-slate-100">{emoji} {title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{detail}</p>
                     </div>
                   </div>
                 ))}
               </div>
               <a
                 href="#county-mission"
-                className="mt-4 block rounded-lg bg-amber-400 px-4 py-3 text-center text-sm font-black text-slate-950 hover:bg-amber-300 transition"
+                className="mt-4 block rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 text-center text-sm font-black text-slate-950 hover:from-amber-400 hover:to-orange-300 transition-all shadow-lg shadow-amber-900/40"
               >
-                Open this county&apos;s mission
+                🚀 Start this county&apos;s mission
               </a>
             </div>
 
             {!data.user && (
               <Link
                 href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(decodedCounty)}`)}`}
-                className="rounded-xl border-2 border-blue-500/60 bg-blue-950/40 px-5 py-4 text-center font-bold text-blue-100 hover:bg-blue-900/50 transition"
+                className="rounded-xl border-2 border-blue-400/60 bg-gradient-to-br from-blue-950/60 to-slate-900 px-5 py-4 text-center font-black text-blue-200 hover:border-blue-300 hover:bg-blue-900/40 transition shadow-lg"
               >
-                Sign in to save tasks and wins
+                🔐 Sign in to save your progress
               </Link>
             )}
           </aside>
@@ -403,93 +419,6 @@ function CountyDashboardContent() {
           onProgress={refreshCountyData}
         />
 
-        {/* Voter Drift Progress */}
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-black text-slate-100">📊 ELECTION DRIFT</h2>
-              <p className="text-sm text-slate-400">Change in presidential vote share—not total votes</p>
-            </div>
-            <p className="text-xs text-slate-500">Percentage-point change</p>
-          </div>
-
-          {data.electionTrends ? (
-            <div className="space-y-6">
-              {[
-                {
-                  label: '2016 → 2020',
-                  dem: data.electionTrends.dem_change_2016_2020_pct,
-                  rep: data.electionTrends.rep_change_2016_2020_pct,
-                  margin: data.electionTrends.margin_change_2016_2020_pct,
-                },
-                {
-                  label: '2020 → 2024',
-                  dem: data.electionTrends.dem_change_2020_2024_pct,
-                  rep: data.electionTrends.rep_change_2020_2024_pct,
-                  margin: data.electionTrends.margin_change_2020_2024_pct,
-                },
-                {
-                  label: '2016 → 2024',
-                  dem: data.drift.dem_drift_pct,
-                  rep: data.drift.rep_drift_pct,
-                  margin: data.electionTrends.margin_change_2016_2024_pct,
-                },
-                {
-                  label: '2024 → 2026',
-                  dem: data.electionTrends.dem_change_2024_2026_pct,
-                  rep: data.electionTrends.rep_change_2024_2026_pct,
-                  margin: data.electionTrends.margin_change_2024_2026_pct,
-                },
-                {
-                  label: '2016 → 2026',
-                  dem: data.electionTrends.dem_change_2016_2026_pct,
-                  rep: data.electionTrends.rep_change_2016_2026_pct,
-                  margin: data.electionTrends.margin_change_2016_2026_pct,
-                },
-              ].map((period) => (
-                <div key={period.label} className="bg-slate-900/45 rounded-lg border border-slate-600 p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-black text-slate-100">{period.label}</h3>
-                    <span className={period.margin >= 0 ? 'text-red-300' : 'text-blue-300'}>
-                      {period.margin > 0 ? '+' : ''}{period.margin.toFixed(1)} pts {period.margin >= 0 ? 'R' : 'D'} margin
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-[34px_1fr_74px] items-center gap-2">
-                    <span className="text-right font-black text-red-300">R</span>
-                    <div className="h-6 rounded-t bg-slate-950 overflow-hidden flex items-center">
-                      <div
-                        className="h-full bg-red-600"
-                        style={{ width: `${Math.max(Math.min(Math.abs(period.rep) * 10, 100), 2)}%` }}
-                      />
-                    </div>
-                    <strong className="text-right text-red-200">
-                      {period.rep > 0 ? '+' : ''}{period.rep.toFixed(1)}
-                    </strong>
-                    <span className="text-right font-black text-blue-300">D</span>
-                    <div className="h-6 rounded-b bg-slate-950 overflow-hidden flex items-center">
-                      <div
-                        className="h-full bg-blue-600"
-                        style={{ width: `${Math.max(Math.min(Math.abs(period.dem) * 10, 100), 2)}%` }}
-                      />
-                    </div>
-                    <strong className="text-right text-blue-200">
-                      {period.dem > 0 ? '+' : ''}{period.dem.toFixed(1)}
-                    </strong>
-                  </div>
-                  <div className="h-px bg-slate-400 mt-2" />
-                  <p className="text-[11px] text-slate-500 mt-2">
-                    Positive values are gains in that party&apos;s vote share; negative values are losses.
-                  </p>
-                </div>
-              ))}
-
-            </div>
-          ) : (
-            <div className="bg-slate-700/50 rounded-lg p-6 text-center text-slate-400">
-              <p>No drift data available yet. Check back after running the voter analysis setup.</p>
-            </div>
-          )}
-        </div>
 
         <CountyElectionHistory
           county={decodedCounty}
@@ -651,63 +580,18 @@ function CountyDashboardContent() {
         )}
 
 
-        {/* Today's Mission */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-yellow-600/50 rounded-xl p-8">
-            <div className="mb-6 flex items-end justify-between gap-3">
-              <h3 className="text-2xl font-black text-yellow-400">📋 TODAY'S ACTIONS</h3>
-              <span className="text-xs font-bold text-slate-400">Log verified work</span>
-            </div>
-            <div className="space-y-4">
-              <button
-                type="button"
-                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-blue-500 text-left"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-bold">Canvas 5 Doors</p>
-                    <p className="text-sm text-slate-400">Talk to voters face-to-face</p>
-                  </div>
-                  <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+10 pts</span>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-green-500 text-left"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-bold">Share 3 Social Posts</p>
-                    <p className="text-sm text-slate-400">Spread the message online</p>
-                  </div>
-                  <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+5 pts</span>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => document.getElementById('log-activity')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full bg-slate-700/50 rounded-lg p-4 hover:bg-slate-700 transition cursor-pointer border-l-4 border-purple-500 text-left"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-bold">Make 10 Calls</p>
-                    <p className="text-sm text-slate-400">Phone banking</p>
-                  </div>
-                  <span className="bg-yellow-500 text-slate-900 px-3 py-1 rounded font-bold">+8 pts</span>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="space-y-4">
-            <div className="bg-gradient-to-br from-red-900/40 to-red-800/40 border-2 border-red-600/50 rounded-xl p-6">
-              <div className="text-4xl font-black text-red-400 mb-2">{score}</div>
-              <p className="text-red-300 font-bold">Your County Score</p>
-            </div>
-          </div>
+        {/* Quick action shortcuts */}
+        <div className="mb-8 grid gap-4 sm:grid-cols-3">
+          {[
+            { emoji: '🗣️', label: 'Log a voter contact', color: 'border-green-500/50 bg-green-950/20 text-green-100 hover:bg-green-900/30', href: '#county-mission' },
+            { emoji: '📝', label: 'Save a voter note', color: 'border-amber-500/50 bg-amber-950/20 text-amber-100 hover:bg-amber-900/30', href: '#county-mission' },
+            { emoji: '🚩', label: 'Report a local issue', color: 'border-red-500/50 bg-red-950/20 text-red-100 hover:bg-red-900/30', href: '#county-mission' },
+          ].map(({ emoji, label, color, href }) => (
+            <a key={label} href={href} className={`flex items-center gap-3 rounded-xl border-2 px-5 py-4 font-black transition ${color}`}>
+              <span className="text-2xl">{emoji}</span>
+              <span>{label}</span>
+            </a>
+          ))}
         </div>
 
         {/* Intel Section (Collapsible) */}

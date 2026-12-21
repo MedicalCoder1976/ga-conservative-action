@@ -58,7 +58,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   const [contactMade, setContactMade] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [contactName, setContactName] = useState('')
-  const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<string | null>(null)
   const [engagement, setEngagement] = useState<{
@@ -229,7 +228,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
       })
       setContactName('')
       setFeedback('')
-      setMessage('')
       setStatus('Voter contact and issue mention logged')
       await loadIssues()
     } catch (error) {
@@ -264,6 +262,13 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
     }
   }
 
+  const openNoteEditor = (concernId: string) => {
+    setSelectedIssue(concernId)
+    window.requestAnimationFrame(() => {
+      document.getElementById(`feedback-${concernId}`)?.focus()
+    })
+  }
+
   const rankedCount = Object.keys(priorities).length
   const featuredIssue = issues.find((issue) => issue.id === selectedIssue)
     || issues.find((issue) => priorities[issue.id])
@@ -291,72 +296,90 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   }
 
   return (
-    <section id="county-mission" className="mb-8 rounded-xl border-2 border-amber-500/60 bg-gradient-to-br from-slate-800 to-slate-700 p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">County campaign</p>
-          <h2 className="mt-1 text-2xl font-black text-white">{county} Listening Campaign</h2>
-          <p className="mt-1 text-sm text-slate-300">Choose one concern, listen to voters, and turn what you hear into county progress.</p>
+    <section id="county-mission" className="mb-8 overflow-hidden rounded-xl border-2 border-amber-500/50 bg-gradient-to-br from-slate-900 via-amber-950/10 to-slate-900 shadow-2xl shadow-amber-900/20">
+      {/* Section header */}
+      <div className="bg-gradient-to-r from-amber-600/20 via-orange-600/10 to-amber-600/20 border-b border-amber-500/30 px-6 py-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">🏛️</span>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">County campaign</p>
+              <h2 className="text-2xl font-black text-white">{county} Listening Campaign</h2>
+              <p className="mt-0.5 text-xs text-slate-300">Choose one concern · talk to voters · capture what you hear</p>
+            </div>
+          </div>
+          <span className={`self-start rounded-full border px-4 py-1.5 text-xs font-black sm:self-auto ${completedSteps === missionSteps.length ? 'border-green-400 bg-green-500/20 text-green-200' : missionPercent > 0 ? 'border-amber-400/50 bg-amber-500/20 text-amber-200' : 'border-slate-500 bg-slate-800 text-slate-300'}`}>
+            {completedSteps === missionSteps.length ? '🎉 Mission complete!' : `${missionPercent}% complete`}
+          </span>
         </div>
-        <span className="rounded-full border border-amber-400/50 bg-amber-950/40 px-3 py-1 text-xs font-black text-amber-200">
-          {completedSteps === missionSteps.length ? 'Mission complete' : `${missionPercent}% complete`}
-        </span>
       </div>
 
+      <div className="p-6">
+
       {status && (
-        <div className="mt-4 rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-sm font-bold text-amber-100">
-          {status}
+        <div className="mt-0 mb-4 flex items-center gap-3 rounded-xl border border-green-500/40 bg-gradient-to-r from-green-950/50 to-emerald-950/50 px-4 py-3 shadow-lg shadow-green-900/20">
+          <span className="text-xl">✅</span>
+          <p className="text-sm font-black text-green-100">{status}</p>
         </div>
       )}
 
       {activeUserId && (
-        <div className="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/45 p-4">
+        <div className="rounded-xl border border-amber-400/30 bg-gradient-to-br from-slate-900/80 to-amber-950/10 p-4 shadow-inner">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-300">Mission objective</p>
-              <p className="mt-1 font-black text-white">Listen to three voters and capture two useful notes.</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Mission objective</p>
+              <p className="mt-1 text-lg font-black text-white">Listen to three voters · capture two notes</p>
               <p className="mt-1 text-xs text-slate-400">
-                {getEngagementRank(engagement.points).name} · {engagement.points} points
+                <span className="font-bold text-amber-300">{getEngagementRank(engagement.points).name}</span>
+                {' · '}{engagement.points} pts
                 {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
+                {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
               </p>
             </div>
             <button
               type="button"
               onClick={startMission}
-              className="shrink-0 rounded-lg bg-amber-400 px-5 py-3 text-sm font-black text-slate-950 hover:bg-amber-300 transition"
+              className="shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
             >
-              {completedSteps === missionSteps.length ? 'Review mission' : rankedCount > 0 ? 'Continue mission' : 'Start mission'}
+              {completedSteps === missionSteps.length ? '🎉 Review mission' : rankedCount > 0 ? '▶ Continue mission' : '🚀 Start mission'}
             </button>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800" aria-label={`Mission ${missionPercent}% complete`}>
-            <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${missionPercent}%` }} />
+          <div className="mt-4 h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 shadow-sm shadow-amber-500/50 transition-all duration-700"
+              style={{ width: `${missionPercent}%` }}
+            />
           </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            {missionSteps.map((step, index) => (
-              <div key={step.label} className={`rounded-lg border p-3 ${step.complete ? 'border-green-500/50 bg-green-950/20' : 'border-slate-700 bg-slate-900/50'}`}>
-                <div className="flex items-center gap-2">
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-black ${step.complete ? 'bg-green-500 text-slate-950' : 'bg-slate-700 text-slate-200'}`}>
-                    {step.complete ? '✓' : index + 1}
-                  </span>
-                  <p className="text-xs font-bold text-slate-100">{step.label}</p>
-                  {step.progress && <span className="ml-auto text-xs font-black text-amber-200">{step.progress}</span>}
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {missionSteps.map((step, index) => {
+              const incompleteStyles = ['border-red-500/40 bg-red-950/20', 'border-amber-500/40 bg-amber-950/20', 'border-green-500/30 bg-green-950/10']
+              const circleStyles = ['bg-red-700', 'bg-amber-600', 'bg-green-700']
+              return (
+                <div key={step.label} className={`rounded-xl border p-3 transition ${step.complete ? 'border-green-500/60 bg-green-950/30' : incompleteStyles[index]}`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-black text-white ${step.complete ? 'bg-green-500' : circleStyles[index]}`}>
+                      {step.complete ? '✓' : index + 1}
+                    </span>
+                    <p className="text-xs font-black text-slate-100">{step.label}</p>
+                    {step.progress && <span className="ml-auto text-xs font-black text-amber-300">{step.progress}</span>}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}
 
       {activeUserId && (
-        <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <button type="button" onClick={() => logEngagementMetric('education')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-cyan-400 hover:text-cyan-100">
-            Study the issue +15
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={() => logEngagementMetric('education')} className="rounded-lg border-2 border-cyan-500/50 bg-cyan-950/30 px-4 py-2 text-xs font-black text-cyan-100 transition hover:border-cyan-400 hover:bg-cyan-900/40">
+            📚 Study the issue +15
           </button>
-          <button type="button" onClick={() => logEngagementMetric('share')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-green-400 hover:text-green-100">
-            Share an issue +5
+          <button type="button" onClick={() => logEngagementMetric('share')} className="rounded-lg border-2 border-green-500/50 bg-green-950/30 px-4 py-2 text-xs font-black text-green-100 transition hover:border-green-400 hover:bg-green-900/40">
+            🔗 Share an issue +5
           </button>
-          <button type="button" onClick={() => logEngagementMetric('referral')} className="rounded border border-slate-600 px-3 py-2 font-bold text-slate-300 hover:border-purple-400 hover:text-purple-100">
-            Refer a voter +25
+          <button type="button" onClick={() => logEngagementMetric('referral')} className="rounded-lg border-2 border-purple-500/50 bg-purple-950/30 px-4 py-2 text-xs font-black text-purple-100 transition hover:border-purple-400 hover:bg-purple-900/40">
+            👥 Refer a voter +25
           </button>
         </div>
       )}
@@ -371,18 +394,40 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
       )}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_.65fr]">
-        <div className="max-h-[520px] overflow-y-auto pr-1">
+        <div className="max-h-[560px] overflow-y-auto pr-1">
           {loading ? (
-            <p className="text-sm text-slate-400">Loading voter concerns...</p>
+            <div className="flex items-center justify-center py-12">
+              <p className="text-sm font-bold text-slate-400">🗳️ Loading voter concerns…</p>
+            </div>
+          ) : issues.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-600 py-12 text-center">
+              <span className="text-4xl">🚩</span>
+              <p className="font-black text-slate-200">No issues yet for {county} County</p>
+              <p className="text-xs text-slate-400">Be the first to report a voter concern using the form →</p>
+            </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {issues.map((issue) => {
                 const rank = priorities[issue.id]
+                const isLocal = issue.level === 'local'
+                const isState = issue.level === 'state'
+                const cardBase = isLocal
+                  ? 'border-red-500/50 bg-gradient-to-br from-red-950/40 to-slate-900'
+                  : isState
+                    ? 'border-purple-500/40 bg-gradient-to-br from-purple-950/30 to-slate-900'
+                    : 'border-blue-500/40 bg-gradient-to-br from-blue-950/30 to-slate-900'
+                const cardSelected = isLocal
+                  ? 'border-red-400 bg-red-950/40'
+                  : isState
+                    ? 'border-purple-400 bg-purple-950/40'
+                    : 'border-blue-400 bg-blue-950/40'
+                const levelLabel = isLocal ? `🚩 ${issue.county || county} County` : isState ? '🏛️ Georgia statewide' : '🇺🇸 National'
+                const levelColor = isLocal ? 'text-red-300' : isState ? 'text-purple-300' : 'text-blue-300'
                 return (
                   <article
                     id={`issue-${issue.id}`}
                     key={issue.id}
-                    className={`rounded-lg border p-4 ${selectedIssue === issue.id ? 'border-amber-400 bg-amber-950/20' : 'border-slate-600 bg-slate-900/50'}`}
+                    className={`rounded-xl border-2 p-4 transition-all ${selectedIssue === issue.id ? cardSelected : cardBase}`}
                   >
                     <button
                       type="button"
@@ -390,17 +435,16 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                       className="w-full text-left"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                            {issue.level === 'local' ? `${issue.county || 'Local'} County` : issue.level === 'state' ? 'Georgia statewide' : 'National'}
+                        <div className="min-w-0">
+                          <p className={`text-[10px] font-black uppercase tracking-widest ${levelColor}`}>
+                            {levelLabel}
                           </p>
-                          <h3 className="mt-1 font-black text-white">
-                            {issue.level === 'local' && <span className="mr-2" title="Public red flag voter issue">🚩</span>}
+                          <h3 className="mt-1 font-black leading-tight text-white">
                             {issue.concern_topic}
                           </h3>
                         </div>
                         {rank && (
-                          <span className="rounded-full bg-amber-400 px-2 py-1 text-xs font-black text-slate-950">
+                          <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-950">
                             #{rank}
                           </span>
                         )}
@@ -411,65 +455,71 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                           href={issue.citation_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-2 block text-xs font-bold text-cyan-300 underline underline-offset-2"
+                          className="mt-2 block text-xs font-bold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
                           onClick={(event) => event.stopPropagation()}
                         >
-                          Source: {issue.citation_title}
+                          🔗 {issue.citation_title}
                         </a>
                       )}
-                      <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
-                          Community reports: {issue.community_reports || 0}
+                      <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                        <span className="rounded-full border border-blue-500/40 bg-blue-950/40 px-2 py-0.5 font-bold text-blue-200">
+                          🗣️ {issue.community_reports || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
-                          County outreach: {issue.county_outreach || 0}
+                        <span className="rounded-full border border-green-500/40 bg-green-950/40 px-2 py-0.5 font-bold text-green-200">
+                          🤝 {issue.county_outreach || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-1 text-slate-200">
-                          Feedback: {issue.county_feedback || 0}
+                        <span className="rounded-full border border-amber-500/40 bg-amber-950/40 px-2 py-0.5 font-bold text-amber-200">
+                          💬 {issue.county_feedback || 0}
                         </span>
                       </div>
                     </button>
 
+                    {activeUserId ? (
+                      <button
+                        type="button"
+                        onClick={() => openNoteEditor(issue.id)}
+                        className="mt-3 w-full rounded-lg border-2 border-amber-500/60 bg-amber-950/30 px-3 py-2.5 text-xs font-black text-amber-100 transition hover:border-amber-400 hover:bg-amber-900/40"
+                      >
+                        📝 Add voter note +5
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
+                        className="mt-3 block rounded-lg border border-blue-500/50 bg-blue-950/30 px-3 py-2 text-center text-xs font-bold text-blue-200 hover:bg-blue-900/30"
+                      >
+                        🔐 Sign in to save a voter note
+                      </Link>
+                    )}
+
                     {selectedIssue === issue.id && (
-                      <div className="mt-4 space-y-3 border-t border-slate-700 pt-4">
+                      <div className="mt-4 space-y-3 border-t border-slate-700/60 pt-4">
                         {issue.what_they_say && (
-                          <p className="rounded bg-slate-950/50 p-3 text-xs italic text-slate-300">
-                            “{issue.what_they_say}”
+                          <p className="rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-xs italic text-slate-300">
+                            &ldquo;{issue.what_they_say}&rdquo;
                           </p>
                         )}
                         {issue.resolution_suggestion && (
                           <p className="text-xs text-slate-300">
-                            <strong className="text-amber-300">Suggested voter message:</strong>{' '}
-                            Talk with voters about {issue.concern_topic.toLowerCase()}. {issue.resolution_suggestion}
+                            <strong className="text-amber-300">💡 Suggested message:</strong>{' '}
+                            {issue.resolution_suggestion}
                           </p>
                         )}
 
-                        <div className="rounded-lg border border-cyan-500/40 bg-slate-950/60 p-3">
-                          <p className="text-xs font-black uppercase tracking-wide text-cyan-200">
-                            Weekly policy perspectives
+                        <div className="rounded-xl border border-cyan-500/30 bg-slate-950/60 p-3">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-cyan-300">
+                            Policy perspectives
                           </p>
-                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                            <div className="rounded border border-blue-500/30 bg-blue-950/20 p-3">
-                              <p className="text-xs font-black text-blue-200">Left-leaning approach</p>
-                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                                {issue.left_perspective}
-                              </p>
+                          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                            <div className="rounded-lg border border-blue-500/30 bg-blue-950/20 p-3">
+                              <p className="text-[10px] font-black uppercase tracking-wide text-blue-300">Left-leaning</p>
+                              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{issue.left_perspective}</p>
                             </div>
-                            <div className="rounded border border-red-500/30 bg-red-950/20 p-3">
-                              <p className="text-xs font-black text-red-200">Center-right approach</p>
-                              <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                                {issue.center_right_perspective}
-                              </p>
+                            <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-3">
+                              <p className="text-[10px] font-black uppercase tracking-wide text-red-300">Center-right</p>
+                              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{issue.center_right_perspective}</p>
                             </div>
                           </div>
-                          <p className="mt-3 text-[11px] leading-relaxed text-amber-200">
-                            Disclaimer: {issue.perspective_disclaimer}
-                          </p>
-                          <p className="mt-1 text-[11px] text-slate-400">
-                            Source check: {issue.source_checked_at
-                              ? `${issue.source_status}; ${new Date(issue.source_checked_at).toLocaleDateString()}`
-                              : 'official source scheduled for the next weekly check'}
-                          </p>
+                          <p className="mt-2 text-[10px] leading-relaxed text-amber-200/80">{issue.perspective_disclaimer}</p>
                         </div>
 
                         {activeUserId ? (
@@ -478,53 +528,54 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                               <button
                                 type="button"
                                 onClick={() => rankIssue(issue.id, -1)}
-                                className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
+                                className="rounded-lg border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-xs font-bold text-amber-100 transition hover:bg-amber-900/40"
                               >
-                                Raise priority
+                                ↑ Raise priority
                               </button>
                               <button
                                 type="button"
                                 onClick={() => rankIssue(issue.id, 1)}
-                                className="rounded border border-slate-500 px-3 py-2 text-xs font-bold text-slate-200"
+                                className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-400"
                               >
-                                Lower priority
+                                ↓ Lower priority
                               </button>
                             </div>
                             <input
                               value={contactName}
                               onChange={(event) => setContactName(event.target.value)}
                               placeholder="Contact name (optional)"
-                              className="w-full rounded border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+                              className="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
                             />
                             <textarea
+                              id={`feedback-${issue.id}`}
                               value={feedback}
                               onChange={(event) => setFeedback(event.target.value)}
                               placeholder="What did the voter say?"
-                              className="min-h-20 w-full rounded border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white"
+                              className="min-h-20 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
                             />
                             <div className="flex flex-wrap gap-2">
                               <button
                                 type="button"
                                 onClick={() => logFeedback(issue.id)}
-                                className="rounded bg-amber-500 px-3 py-2 text-xs font-black text-slate-950"
+                                className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
                               >
-                                Save voter note +5
+                                📝 Save voter note +5
                               </button>
                               <button
                                 type="button"
                                 onClick={() => logOutreach(issue.id)}
-                                className="rounded bg-green-600 px-3 py-2 text-xs font-black text-white"
+                                className="rounded-lg bg-gradient-to-r from-green-600 to-emerald-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-green-900/40 transition hover:from-green-500 hover:to-emerald-400"
                               >
-                                Log voter contact +10
+                                🤝 Log voter contact +10
                               </button>
                             </div>
                           </>
                         ) : (
                           <Link
                             href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
-                            className="inline-block rounded border border-blue-500 px-3 py-2 text-xs font-bold text-blue-200"
+                            className="block rounded-lg border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center text-xs font-bold text-blue-200 transition hover:bg-blue-900/30"
                           >
-                            Sign in to rank, contact, and capture feedback
+                            🔐 Sign in to rank, contact, and capture feedback
                           </Link>
                         )}
                       </div>
@@ -536,24 +587,27 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
           )}
         </div>
 
-        <aside className="rounded-lg border border-slate-600 bg-slate-950/40 p-4">
-          <h3 className="font-black text-white">Add an issue</h3>
-          <p className="mt-1 text-xs text-slate-400">
-            Add a concern raised by a voter. It is saved to {county} County and marked as community feedback.
-          </p>
+        <aside className="rounded-xl border-2 border-red-500/50 bg-gradient-to-br from-red-950/30 via-slate-900 to-slate-900 p-4 shadow-xl shadow-red-900/10">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="text-2xl">🚩</span>
+            <div>
+              <h3 className="font-black text-white">Report a voter issue</h3>
+              <p className="text-xs text-slate-400">Saved to {county} County as community feedback</p>
+            </div>
+          </div>
           {activeUserId ? (
-            <div className="mt-4 space-y-3">
+            <div className="space-y-3">
               <input
                 value={newIssue}
                 onChange={(event) => setNewIssue(event.target.value)}
                 placeholder="Issue title"
-                className="w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none"
               />
               <textarea
                 value={newIssueDetails}
                 onChange={(event) => setNewIssueDetails(event.target.value)}
                 placeholder="What are voters saying?"
-                className="min-h-24 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                className="min-h-24 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none"
               />
               <label className="block text-xs font-bold text-slate-300">
                 Next contact date
@@ -561,40 +615,40 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                   type="date"
                   value={nextContactDate}
                   onChange={(event) => setNextContactDate(event.target.value)}
-                  className="mt-2 w-full rounded border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white"
+                  className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-red-500/60 focus:outline-none"
                 />
               </label>
-              <label className="flex items-start gap-3 rounded border border-green-500/30 bg-green-950/20 p-3 text-xs text-slate-200">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-green-500/40 bg-green-950/20 p-3 text-xs text-slate-200 hover:bg-green-950/30">
                 <input
                   type="checkbox"
                   checked={contactMade}
                   onChange={(event) => setContactMade(event.target.checked)}
-                  className="mt-0.5"
+                  className="mt-0.5 accent-green-500"
                 />
                 <span>
-                  Contact already completed
-                  <span className="mt-1 block text-green-300">Adds 15 contact points and records a second report.</span>
+                  <span className="font-black text-green-200">Contact already made</span>
+                  <span className="mt-1 block text-green-300/80">+15 pts · records a second report</span>
                 </span>
               </label>
               <button
                 type="button"
                 onClick={addIssue}
-                className="w-full rounded bg-red-600 px-4 py-3 text-sm font-black text-white"
+                className="w-full rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-red-900/40 transition hover:from-red-500 hover:to-red-400"
               >
-                Add issue to county
+                🚩 Add issue to {county} County
               </button>
             </div>
           ) : (
             <Link
               href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
-              className="mt-4 inline-block rounded border border-blue-500 px-3 py-2 text-xs font-bold text-blue-200"
+              className="mt-4 block rounded-xl border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center text-sm font-bold text-blue-200 transition hover:bg-blue-900/30"
             >
-              Sign in to add issues
+              🔐 Sign in to report an issue
             </Link>
           )}
-          {message && <p className="mt-3 text-xs text-slate-300">{message}</p>}
         </aside>
       </div>
+    </div>
     </section>
   )
 }
