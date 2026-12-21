@@ -57,7 +57,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   const [nextContactDate, setNextContactDate] = useState('')
   const [contactMade, setContactMade] = useState(false)
   const [feedback, setFeedback] = useState('')
-  const [contactName, setContactName] = useState('')
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<string | null>(null)
   const [quickNote, setQuickNote] = useState('')
@@ -217,25 +216,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
     }
   }
 
-  const logOutreach = async (concernId: string) => {
-    if (!activeUserId) return
-    try {
-      await submitAction({
-        action: 'outreach',
-        concern_id: concernId,
-        activity_type: 'Voter conversation',
-        contact_name: contactName.trim(),
-        feedback: feedback.trim(),
-      })
-      setContactName('')
-      setFeedback('')
-      setStatus('Voter contact and issue mention logged')
-      await loadIssues()
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Unable to log outreach')
-    }
-  }
-
   const logFeedback = async (concernId: string) => {
     if (!activeUserId) return
     if (feedback.trim().length < 3) {
@@ -260,6 +240,24 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
       setStatus(`${labels[action]} and points added`)
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Unable to log metric')
+    }
+  }
+
+  const logContactQuick = async (concernId: string) => {
+    if (!activeUserId) return
+    try {
+      await submitAction({
+        action: 'outreach',
+        concern_id: concernId,
+        activity_type: 'Voter conversation',
+        contact_name: '',
+        feedback: '',
+      })
+      setStatus('🤝 Voter contact logged! +10 pts')
+      await loadIssues()
+      await onProgress?.()
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Unable to log contact')
     }
   }
 
@@ -502,174 +500,76 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                 const rank = priorities[issue.id]
                 const isLocal = issue.level === 'local'
                 const isState = issue.level === 'state'
-                const cardBase = isLocal
-                  ? 'border-red-500/50 bg-gradient-to-br from-red-950/40 to-slate-900'
-                  : isState
-                    ? 'border-purple-500/40 bg-gradient-to-br from-purple-950/30 to-slate-900'
-                    : 'border-blue-500/40 bg-gradient-to-br from-blue-950/30 to-slate-900'
-                const cardSelected = isLocal
-                  ? 'border-red-400 bg-red-950/40'
-                  : isState
-                    ? 'border-purple-400 bg-purple-950/40'
-                    : 'border-blue-400 bg-blue-950/40'
+                const cardBorder = isLocal ? 'border-red-500/50' : isState ? 'border-purple-500/40' : 'border-blue-500/40'
                 const levelLabel = isLocal ? `🚩 ${issue.county || county} County` : isState ? '🏛️ Georgia statewide' : '🇺🇸 National'
                 const levelColor = isLocal ? 'text-red-300' : isState ? 'text-purple-300' : 'text-blue-300'
+                const totalActivity = (issue.community_reports || 0) + (issue.county_outreach || 0) + (issue.county_feedback || 0)
+                const noteOpen = selectedIssue === issue.id
                 return (
                   <article
                     id={`issue-${issue.id}`}
                     key={issue.id}
-                    className={`rounded-xl border-2 p-4 transition-all ${selectedIssue === issue.id ? cardSelected : cardBase}`}
+                    className={`rounded-xl border-2 p-4 bg-slate-900/70 ${cardBorder}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedIssue(issue.id === selectedIssue ? null : issue.id)}
-                      className="w-full text-left"
-                    >
+                    {/* Info — not a button, just readable content */}
+                    <div>
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className={`text-[10px] font-black uppercase tracking-widest ${levelColor}`}>
-                            {levelLabel}
-                          </p>
-                          <h3 className="mt-1 font-black leading-tight text-white">
-                            {issue.concern_topic}
-                          </h3>
+                          <p className={`text-[10px] font-black uppercase tracking-widest ${levelColor}`}>{levelLabel}</p>
+                          <h3 className="mt-1 font-black leading-tight text-white">{issue.concern_topic}</h3>
                         </div>
                         {rank && (
-                          <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-950">
-                            #{rank}
-                          </span>
+                          <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-950">#{rank}</span>
                         )}
                       </div>
                       {issue.description && <p className="mt-2 text-xs leading-relaxed text-slate-300">{issue.description}</p>}
                       {issue.citation_title && issue.citation_url && (
-                        <a
-                          href={issue.citation_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 block text-xs font-bold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
-                          onClick={(event) => event.stopPropagation()}
-                        >
+                        <a href={issue.citation_url} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-cyan-300 underline underline-offset-2 hover:text-cyan-200" onClick={(e) => e.stopPropagation()}>
                           🔗 {issue.citation_title}
                         </a>
                       )}
-                      <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
-                        <span className="rounded-full border border-blue-500/40 bg-blue-950/40 px-2 py-0.5 font-bold text-blue-200">
-                          🗣️ {issue.community_reports || 0}
-                        </span>
-                        <span className="rounded-full border border-green-500/40 bg-green-950/40 px-2 py-0.5 font-bold text-green-200">
-                          🤝 {issue.county_outreach || 0}
-                        </span>
-                        <span className="rounded-full border border-amber-500/40 bg-amber-950/40 px-2 py-0.5 font-bold text-amber-200">
-                          💬 {issue.county_feedback || 0}
-                        </span>
-                      </div>
-                    </button>
+                      {/* Single popularity count */}
+                      <p className="mt-2 text-[11px] text-slate-500">
+                        {totalActivity > 0 ? `🔥 ${totalActivity} community report${totalActivity === 1 ? '' : 's'}` : '🆕 No reports yet — be the first'}
+                      </p>
+                    </div>
 
+                    {/* Actions */}
                     {activeUserId ? (
-                      <button
-                        type="button"
-                        onClick={() => openNoteEditor(issue.id)}
-                        className="mt-3 w-full rounded-lg border-2 border-amber-500/60 bg-amber-950/30 px-3 py-2.5 text-xs font-black text-amber-100 transition hover:border-amber-400 hover:bg-amber-900/40"
-                      >
-                        📝 Add voter note +5
-                      </button>
-                    ) : (
-                      <Link
-                        href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
-                        className="mt-3 block rounded-lg border border-blue-500/50 bg-blue-950/30 px-3 py-2 text-center text-xs font-bold text-blue-200 hover:bg-blue-900/30"
-                      >
-                        🔐 Sign in to save a voter note
-                      </Link>
-                    )}
-
-                    {selectedIssue === issue.id && (
-                      <div className="mt-4 space-y-3 border-t border-slate-700/60 pt-4">
-                        {issue.what_they_say && (
-                          <p className="rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-xs italic text-slate-300">
-                            &ldquo;{issue.what_they_say}&rdquo;
-                          </p>
-                        )}
-                        {issue.resolution_suggestion && (
-                          <p className="text-xs text-slate-300">
-                            <strong className="text-amber-300">💡 Suggested message:</strong>{' '}
-                            {issue.resolution_suggestion}
-                          </p>
-                        )}
-
-                        <div className="rounded-xl border border-cyan-500/30 bg-slate-950/60 p-3">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-cyan-300">
-                            Policy perspectives
-                          </p>
-                          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                            <div className="rounded-lg border border-blue-500/30 bg-blue-950/20 p-3">
-                              <p className="text-[10px] font-black uppercase tracking-wide text-blue-300">Left-leaning</p>
-                              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{issue.left_perspective}</p>
-                            </div>
-                            <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-3">
-                              <p className="text-[10px] font-black uppercase tracking-wide text-red-300">Center-right</p>
-                              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{issue.center_right_perspective}</p>
-                            </div>
-                          </div>
-                          <p className="mt-2 text-[10px] leading-relaxed text-amber-200/80">{issue.perspective_disclaimer}</p>
-                        </div>
-
-                        {activeUserId ? (
-                          <>
-                            <div className="flex gap-2">
-                              <button
-                                type="button"
-                                onClick={() => rankIssue(issue.id, -1)}
-                                className="rounded-lg border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-xs font-bold text-amber-100 transition hover:bg-amber-900/40"
-                              >
-                                ↑ Raise priority
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => rankIssue(issue.id, 1)}
-                                className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-slate-400"
-                              >
-                                ↓ Lower priority
-                              </button>
-                            </div>
-                            <input
-                              value={contactName}
-                              onChange={(event) => setContactName(event.target.value)}
-                              placeholder="Contact name (optional)"
-                              className="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
-                            />
+                      <div className="mt-3 space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => logContactQuick(issue.id)}
+                          className="w-full rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 px-4 py-3 font-black text-white shadow-md shadow-green-900/40 transition hover:from-green-500 hover:to-emerald-400"
+                        >
+                          🤝 Log voter contact +10
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openNoteEditor(issue.id)}
+                          className="w-full rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-400 transition hover:border-amber-500/50 hover:text-amber-200"
+                        >
+                          {noteOpen ? '▲ Close note' : '📝 Add a note +5 (optional)'}
+                        </button>
+                        {noteOpen && (
+                          <div className="space-y-2">
                             <textarea
                               id={`feedback-${issue.id}`}
                               value={feedback}
                               onChange={(event) => setFeedback(event.target.value)}
                               placeholder="What did the voter say?"
-                              className="min-h-20 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
+                              className="min-h-16 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none"
                             />
-                            <div className="flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                onClick={() => logFeedback(issue.id)}
-                                className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-2.5 text-xs font-black text-slate-950 shadow-md shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
-                              >
-                                📝 Save voter note +5
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => logOutreach(issue.id)}
-                                className="rounded-lg bg-gradient-to-r from-green-600 to-emerald-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-green-900/40 transition hover:from-green-500 hover:to-emerald-400"
-                              >
-                                🤝 Log voter contact +10
-                              </button>
-                            </div>
-                          </>
-                        ) : (
-                          <Link
-                            href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`}
-                            className="block rounded-lg border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center text-xs font-bold text-blue-200 transition hover:bg-blue-900/30"
-                          >
-                            🔐 Sign in to rank, contact, and capture feedback
-                          </Link>
+                            <button type="button" onClick={() => logFeedback(issue.id)} className="w-full rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 px-3 py-2.5 text-sm font-black text-slate-950 transition hover:from-amber-400 hover:to-orange-300">
+                              📝 Save voter note +5
+                            </button>
+                          </div>
                         )}
                       </div>
+                    ) : (
+                      <Link href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`} className="mt-3 block rounded-xl border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center text-sm font-bold text-blue-200 transition hover:bg-blue-900/30">
+                        🔐 Sign in to log a contact
+                      </Link>
                     )}
                   </article>
                 )

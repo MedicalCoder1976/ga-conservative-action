@@ -371,38 +371,34 @@ function CountyDashboardContent() {
           <aside className="flex flex-col gap-4">
             {data.user ? (
               <div className="rounded-xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-800 p-5 shadow-xl shadow-amber-900/20">
-                <div className="flex items-center gap-2">
+                <div className="mb-4 flex items-center gap-2">
                   <span className="text-2xl">⚡</span>
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your campaign</p>
                     <h2 className="text-lg font-black text-white">{decodedCounty} County</h2>
                   </div>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 text-center">
-                    <p className="text-2xl font-black text-amber-300">{score}</p>
-                    <p className="text-[10px] font-black uppercase tracking-wide text-amber-400/80">pts</p>
-                  </div>
-                  <div className="rounded-lg border border-slate-600 bg-slate-900/60 p-3 text-center">
-                    <p className="text-2xl font-black text-white">🏛️</p>
-                    <p className="text-[10px] font-black uppercase tracking-wide text-slate-400">Active</p>
-                  </div>
+                {/* Score — prominent, full width */}
+                <div className="rounded-xl border border-amber-500/30 bg-amber-950/40 p-4 text-center">
+                  <p className="text-5xl font-black text-amber-300">{score}</p>
+                  <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-amber-500">activity points</p>
                 </div>
-                <div className="mt-3 space-y-1.5 text-xs">
+                {/* Steps — plain text checklist, nothing clickable */}
+                <div className="mt-4 space-y-2">
                   {[
-                    { emoji: '🔍', label: 'Choose a voter issue', done: score > 0 },
-                    { emoji: '🗣️', label: 'Talk to 3 voters', done: false },
-                    { emoji: '📝', label: 'Capture 2 notes', done: false },
-                  ].map(({ emoji, label, done }) => (
-                    <div key={label} className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${done ? 'border-green-500/40 bg-green-950/20 text-green-200' : 'border-slate-700 text-slate-300'}`}>
-                      <span>{done ? '✓' : emoji}</span>
-                      <span className="font-bold">{label}</span>
+                    { label: 'Choose a voter issue', done: score > 0 },
+                    { label: 'Talk to 3 voters', done: false },
+                    { label: 'Capture 2 notes', done: false },
+                  ].map(({ label, done }) => (
+                    <div key={label} className="flex items-center gap-2 text-sm">
+                      <span className={`text-lg leading-none ${done ? 'text-green-400' : 'text-slate-600'}`}>{done ? '✓' : '○'}</span>
+                      <span className={done ? 'font-bold text-green-200 line-through opacity-70' : 'text-slate-300'}>{label}</span>
                     </div>
                   ))}
                 </div>
                 <a
                   href="#quick-action-card"
-                  className="mt-4 block rounded-lg bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 text-center text-sm font-black text-slate-950 hover:from-amber-400 hover:to-orange-300 transition-all shadow-lg shadow-amber-900/40"
+                  className="mt-5 block rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 text-center text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
                 >
                   ▶ Jump to next action
                 </a>
