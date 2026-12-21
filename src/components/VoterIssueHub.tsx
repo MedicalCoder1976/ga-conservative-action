@@ -332,20 +332,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   const completedSteps = missionSteps.filter((step) => step.complete).length
   const missionPercent = Math.round((completedSteps / missionSteps.length) * 100)
 
-  const startMission = async () => {
-    if (!featuredIssue) {
-      // No local issue yet — scroll to the add-issue form
-      document.getElementById('add-issue-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      setStatus('Write down what voters are talking about to start your campaign 👇')
-      return
-    }
-    setSelectedIssue(featuredIssue.id)
-    if (!priorities[featuredIssue.id]) {
-      await rankIssue(featuredIssue.id, 0)
-    }
-    document.getElementById('quick-action-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
-
   return (
     <section id="county-mission" className="mb-8 overflow-hidden rounded-xl border-2 border-amber-500/50 bg-gradient-to-br from-slate-900 via-amber-950/10 to-slate-900 shadow-2xl shadow-amber-900/20">
       {/* Section header */}
@@ -376,32 +362,17 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
 
       {activeUserId && (
         <div className="rounded-xl border border-amber-400/30 bg-gradient-to-br from-slate-900/80 to-amber-950/10 p-4 shadow-inner">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
-              <p className="mt-1 text-lg font-black text-white">
-                Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                <span className="font-bold text-amber-300">{getEngagementRank(engagement.points).name}</span>
-                {' · '}{engagement.points} pts
-                {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
-                {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={startMission}
-              className="shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
-            >
-              {completedSteps === missionSteps.length
-                ? '🎉 Mission complete — review'
-                : !missionSteps[0].complete
-                  ? '🚀 Start mission → choose an issue'
-                  : !missionSteps[1].complete
-                    ? '🗣️ Next: talk to a voter'
-                    : '📝 Next: capture a note'}
-            </button>
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
+            <p className="mt-1 text-lg font-black text-white">
+              Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              <span className="font-bold text-amber-300">{getEngagementRank(engagement.points).name}</span>
+              {' · '}{engagement.points} pts
+              {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
+              {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
+            </p>
           </div>
           <div className="mt-4 h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
             <div

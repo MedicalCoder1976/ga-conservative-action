@@ -397,10 +397,10 @@ function CountyDashboardContent() {
                   ))}
                 </div>
                 <a
-                  href="#quick-action-card"
+                  href="#add-issue-form"
                   className="mt-5 block rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 text-center text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
                 >
-                  ▶ Jump to next action
+                  🗣️ List your top issues
                 </a>
               </div>
             ) : (
