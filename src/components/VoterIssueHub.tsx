@@ -58,6 +58,7 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState<string | null>(null)
   const [quickNote, setQuickNote] = useState('')
+  const [expandedStateIssue, setExpandedStateIssue] = useState<string | null>(null)
   const [engagement, setEngagement] = useState<{
     points: number
     countyRank: number | null
@@ -549,67 +550,62 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
         </div>
       </div>
 
-      {/* ── Part 2: Conversation starters (statewide/national — read-only) ── */}
+      {/* ── Part 2: Conversation starters — click for market-driven solution ── */}
       {stateIssues.length > 0 && (
         <div className="mt-8">
           <div className="mb-3">
             <p className="text-[10px] font-black uppercase tracking-widest text-purple-400">💡 Looking for a conversation starter?</p>
             <h3 className="font-black text-white">Common issues we&apos;ve heard across Georgia</h3>
-            <p className="text-xs text-slate-400">These are reference topics only — log your own conversations above for points</p>
+            <p className="text-xs text-slate-400">Tap any card to see the market-driven conservative solution and share it</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {stateIssues.map((issue) => {
-              const totalActivity = (issue.community_reports || 0) + (issue.county_outreach || 0) + (issue.county_feedback || 0)
+              const isOpen = expandedStateIssue === issue.id
               return (
-                <div key={issue.id} className="rounded-xl border border-purple-500/30 bg-slate-900/50 p-4">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-purple-400">{issue.level === 'state' ? '🏛️ Georgia' : '🇺🇸 National'}</p>
-                  <h4 className="mt-1 font-black leading-tight text-white">{issue.concern_topic}</h4>
-                  {issue.description && <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{issue.description}</p>}
-                  {issue.citation_title && issue.citation_url && (
-                    <a href={issue.citation_url} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-cyan-400 underline underline-offset-2 hover:text-cyan-300">
-                      🔗 {issue.citation_title}
-                    </a>
+                <div key={issue.id} className={`rounded-xl border-2 transition-all ${isOpen ? 'border-red-500/60 bg-gradient-to-br from-red-950/30 to-slate-900' : 'border-purple-500/30 bg-slate-900/50 hover:border-purple-400/50 cursor-pointer'}`}>
+                  <button
+                    type="button"
+                    className="w-full p-4 text-left"
+                    onClick={() => setExpandedStateIssue(isOpen ? null : issue.id)}
+                  >
+                    <p className="text-[10px] font-black uppercase tracking-widest text-purple-400">{issue.level === 'state' ? '🏛️ Georgia' : '🇺🇸 National'}</p>
+                    <h4 className="mt-1 font-black leading-tight text-white">{issue.concern_topic}</h4>
+                    {!isOpen && issue.description && <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{issue.description}</p>}
+                    {!isOpen && (
+                      <p className="mt-2 text-[11px] font-bold text-red-400">Tap for conservative solution →</p>
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-slate-700/60 px-4 pb-4">
+                      <p className="mb-2 mt-3 text-[10px] font-black uppercase tracking-widest text-red-400">🔴 Market-Driven Solution</p>
+                      <p className="text-sm leading-relaxed text-slate-100">{issue.center_right_perspective || issue.description}</p>
+                      {issue.citation_title && issue.citation_url && (
+                        <a href={issue.citation_url} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-cyan-400 underline underline-offset-2 hover:text-cyan-300">
+                          🔗 {issue.citation_title}
+                        </a>
+                      )}
+                      {activeUserId ? (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button type="button" onClick={() => shareToSocial('twitter', issue.concern_topic, issue.center_right_perspective || issue.description || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-sky-500/50 hover:text-sky-300">
+                            𝕏 Post +5
+                          </button>
+                          <button type="button" onClick={() => shareToSocial('facebook', issue.concern_topic, issue.center_right_perspective || issue.description || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-blue-500/50 hover:text-blue-300">
+                            👍 Facebook +5
+                          </button>
+                          <button type="button" onClick={() => shareToSocial('copy', issue.concern_topic, issue.center_right_perspective || issue.description || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300">
+                            📋 Copy +5
+                          </button>
+                        </div>
+                      ) : (
+                        <Link href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`} className="mt-3 inline-block rounded-lg border border-blue-500/40 px-3 py-2 text-xs font-bold text-blue-300 transition hover:bg-blue-950/30">
+                          🔐 Sign in to share and earn +5
+                        </Link>
+                      )}
+                    </div>
                   )}
-                  {totalActivity > 0 && <p className="mt-2 text-[11px] text-slate-500">🔥 {totalActivity} state reports</p>}
                 </div>
               )
             })}
-          </div>
-        </div>
-      )}
-
-      {/* ── Part 3: Voter Reconnect — Market-Driven Solutions + Social Sharing ── */}
-      {stateIssues.filter((i) => i.center_right_perspective).length > 0 && (
-        <div className="mt-8 rounded-xl border-2 border-red-500/40 bg-gradient-to-br from-red-950/20 via-slate-900 to-slate-900 p-5 shadow-xl">
-          <div className="mb-4">
-            <p className="text-[10px] font-black uppercase tracking-widest text-red-400">🔴 Voter Reconnect</p>
-            <h3 className="text-xl font-black text-white">Market-Driven Solutions</h3>
-            <p className="mt-1 text-xs text-slate-400">Conservative, free-market answers to common concerns. Share them on social media and earn +5 pts each time.</p>
-          </div>
-          <div className="space-y-4">
-            {stateIssues.filter((i) => i.center_right_perspective).map((issue) => (
-              <div key={issue.id} className="rounded-xl border border-red-500/30 bg-slate-950/50 p-4">
-                <h4 className="font-black text-red-200">{issue.concern_topic}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-slate-200">{issue.center_right_perspective}</p>
-                {activeUserId ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => shareToSocial('twitter', issue.concern_topic, issue.center_right_perspective || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-sky-500/50 hover:text-sky-300">
-                      𝕏 Post +5
-                    </button>
-                    <button type="button" onClick={() => shareToSocial('facebook', issue.concern_topic, issue.center_right_perspective || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-blue-500/50 hover:text-blue-300">
-                      👍 Facebook +5
-                    </button>
-                    <button type="button" onClick={() => shareToSocial('copy', issue.concern_topic, issue.center_right_perspective || '')} className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-black text-slate-200 transition hover:border-amber-500/50 hover:text-amber-300">
-                      📋 Copy +5
-                    </button>
-                  </div>
-                ) : (
-                  <Link href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`} className="mt-3 inline-block rounded-lg border border-blue-500/40 px-3 py-2 text-xs font-bold text-blue-300 transition hover:bg-blue-950/30">
-                    🔐 Sign in to share and earn +5
-                  </Link>
-                )}
-              </div>
-            ))}
           </div>
         </div>
       )}

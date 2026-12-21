@@ -383,25 +383,6 @@ function CountyDashboardContent() {
                   <p className="text-5xl font-black text-amber-300">{score}</p>
                   <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-amber-500">activity points</p>
                 </div>
-                {/* Steps — plain text checklist, nothing clickable */}
-                <div className="mt-4 space-y-2">
-                  {[
-                    { label: 'Choose a voter issue', done: score > 0 },
-                    { label: 'Talk to 3 voters', done: false },
-                    { label: 'Capture 2 notes', done: false },
-                  ].map(({ label, done }) => (
-                    <div key={label} className="flex items-center gap-2 text-sm">
-                      <span className={`text-lg leading-none ${done ? 'text-green-400' : 'text-slate-600'}`}>{done ? '✓' : '○'}</span>
-                      <span className={done ? 'font-bold text-green-200 line-through opacity-70' : 'text-slate-300'}>{label}</span>
-                    </div>
-                  ))}
-                </div>
-                <a
-                  href="#add-issue-form"
-                  className="mt-5 block rounded-xl bg-gradient-to-r from-amber-500 to-orange-400 px-4 py-3 text-center text-sm font-black text-slate-950 shadow-lg shadow-amber-900/40 transition hover:from-amber-400 hover:to-orange-300"
-                >
-                  🗣️ List your top issues
-                </a>
               </div>
             ) : (
               <div className="rounded-xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-800 p-5 shadow-xl shadow-amber-900/20">
