@@ -409,23 +409,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
               style={{ width: `${missionPercent}%` }}
             />
           </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {missionSteps.map((step, index) => {
-              const incompleteStyles = ['border-red-500/40 bg-red-950/20', 'border-amber-500/40 bg-amber-950/20', 'border-green-500/30 bg-green-950/10']
-              const circleStyles = ['bg-red-700', 'bg-amber-600', 'bg-green-700']
-              return (
-                <div key={step.label} className={`rounded-xl border p-3 transition ${step.complete ? 'border-green-500/60 bg-green-950/30' : incompleteStyles[index]}`}>
-                  <div className="flex items-center gap-2">
-                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-black text-white ${step.complete ? 'bg-green-500' : circleStyles[index]}`}>
-                      {step.complete ? '✓' : index + 1}
-                    </span>
-                    <p className="text-xs font-black text-slate-100">{step.label}</p>
-                    {step.progress && <span className="ml-auto text-xs font-black text-amber-300">{step.progress}</span>}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
 
           {/* Inline quick-action card */}
           {activeUserId && missionSteps[0].complete && completedSteps < missionSteps.length && featuredIssue && (
