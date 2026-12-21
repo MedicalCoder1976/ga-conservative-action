@@ -4,6 +4,38 @@ interface Citation {
 }
 
 export const voterIssueCitations: Record<string, Citation> = {
+  'Economy & Inflation': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Threats to Democracy': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Immigration & Border Security': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Abortion': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Medicare & Social Security': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Health Care Costs': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Gun Policy': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
+  'Israel-Hamas War': {
+    title: 'KFF Health Tracking Poll September 2024',
+    url: 'https://www.kff.org/womens-health-policy/kff-health-tracking-poll-september-2024-harris-v-trump-on-key-health-care-issues/',
+  },
   'Inflation & Cost of Living': {
     title: 'Consumer Price Index, Atlanta-Sandy Springs-Roswell',
     url: 'https://www.bls.gov/regions/southeast/news-release/consumerpriceindex_atlanta.htm',
