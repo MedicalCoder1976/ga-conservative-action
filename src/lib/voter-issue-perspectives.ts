@@ -20,45 +20,87 @@ const perspectiveRules: Array<{
     },
   },
   {
-    pattern: /school|education|curriculum/i,
+    pattern: /school|education|curriculum|parental/i,
     value: {
       left: 'Increase transparent public-school investment, educator capacity, student supports, and published academic and safety outcomes with attention to underserved communities.',
-      centerRight: 'Strengthen parent access and local accountability, expand school options, publish performance and safety results, and evaluate spending by measurable outcomes.',
+      centerRight: 'Strengthen parent choice and local accountability, expand charter and private options with public funding, publish performance results, and evaluate spending by measurable student outcomes.',
     },
   },
   {
-    pattern: /health/i,
+    pattern: /health|hospital|medicaid|medicare/i,
     value: {
       left: 'Expand coverage, rural care capacity, preventive services, and negotiated or subsidized costs, with public reporting on access and outcomes.',
-      centerRight: 'Increase provider competition, price transparency, telehealth, and local public-private capacity while reporting access, quality, and total cost.',
+      centerRight: 'Increase provider competition, price transparency, deregulate telehealth, and empower health savings accounts — let patients and doctors make decisions, not bureaucrats.',
     },
   },
   {
     pattern: /traffic|infrastructure|i-75|i-85|marta|transportation/i,
     value: {
       left: 'Prioritize public transit, safety, maintenance, and projects serving the most constrained corridors, with congestion, access, and environmental measures.',
-      centerRight: 'Prioritize maintenance, cost-benefit ranking, congestion relief, competitive contracting, and user-focused improvements with transparent delivery metrics.',
+      centerRight: 'Rank projects by cost-benefit, use competitive contracting, reduce permitting delays, and prioritize roads that drive commerce and reduce commute times.',
     },
   },
   {
-    pattern: /tax|inflation|cost|energy|gas/i,
+    pattern: /tax|inflation|cost of living|energy|gas price/i,
     value: {
       left: 'Use targeted relief, consumer protections, and public investment for lower-income and vulnerable households, while publishing costs and measured benefits.',
-      centerRight: 'Reduce avoidable taxes and regulatory costs, support domestic competition and supply, and target durable relief with transparent fiscal limits.',
+      centerRight: 'Cut unnecessary taxes and regulations that drive up prices, increase domestic energy production, and let free-market competition bring costs down.',
     },
   },
   {
-    pattern: /crime|safety|police|election integrity|border/i,
+    pattern: /crime|safety|police|law enforcement/i,
     value: {
       left: 'Pair effective enforcement with prevention, clear oversight, due process, service capacity, and publicly reported outcome measures.',
-      centerRight: 'Emphasize consistent enforcement, agency capacity, auditability, and public accountability, with transparent results and protections against abuse.',
+      centerRight: 'Fund and support law enforcement, enforce existing laws consistently, hold repeat offenders accountable, and restore consequences that deter crime.',
     },
   },
   {
-    pattern: /job|wage|agricultur|broadband|youth/i,
+    pattern: /election|ballot|voting|voter/i,
     value: {
-      left: 'Use targeted workforce training, public infrastructure, wage and benefit standards, and access programs measured by participation and durable employment.',
-      centerRight: 'Reduce barriers to hiring and investment, strengthen skills aligned with employers, expand competition, and measure job creation and durable earnings.',
+      left: 'Expand voting access, automatic registration, and clear audit trails while protecting against suppression and ensuring every eligible vote counts.',
+      centerRight: 'Require voter ID, clean voter rolls regularly, audit results transparently, and restore public confidence through rigorous but fair election administration.',
+    },
+  },
+  {
+    pattern: /border|immigration/i,
+    value: {
+      left: 'Create legal pathways, protect asylum seekers, and address root causes of migration while maintaining orderly processing.',
+      centerRight: 'Secure the border first — finish physical barriers, increase Border Patrol staffing, end catch-and-release, and enforce immigration law consistently.',
+    },
+  },
+  {
+    pattern: /broadband|internet|digital/i,
+    value: {
+      left: 'Fund public broadband infrastructure in underserved rural areas and treat internet access as a public utility.',
+      centerRight: 'Remove local monopoly protections, deregulate to invite competition, and use targeted grants only where the private market genuinely cannot serve — not government takeovers.',
+    },
+  },
+  {
+    pattern: /job|wage|employ|workforce|unemployment/i,
+    value: {
+      left: 'Use targeted workforce training, public infrastructure investment, wage standards, and union protections measured by participation and durable employment.',
+      centerRight: 'Cut business taxes and regulations that discourage hiring, expand trade apprenticeships, and let employers and workers set wages through competitive markets.',
+    },
+  },
+  {
+    pattern: /agricultur|farm|crop|livestock/i,
+    value: {
+      left: 'Support small farmers with subsidies, rural co-ops, and crop insurance programs that prevent consolidation by large agribusiness.',
+      centerRight: 'Reduce EPA and USDA regulatory burdens, expand export markets, reform land-use rules, and let Georgia farmers compete freely without picking winners and losers.',
+    },
+  },
+  {
+    pattern: /youth|child|teen|juvenile/i,
+    value: {
+      left: 'Invest in after-school programs, mental health services, and youth employment pipelines in underserved communities.',
+      centerRight: 'Expand apprenticeship and vocational paths, hold schools accountable for real job-ready outcomes, and empower families — not government programs — to guide young people.',
+    },
+  },
+  {
+    pattern: /property tax/i,
+    value: {
+      left: 'Provide homestead exemptions and targeted relief for long-term lower-income residents facing displacement from rising assessments.',
+      centerRight: 'Cap annual property tax increases, require voter approval for rate hikes, and let homeowners keep more of what they earn instead of funding government growth.',
     },
   },
 ]

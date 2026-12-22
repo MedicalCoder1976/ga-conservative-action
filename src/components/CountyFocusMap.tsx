@@ -9,24 +9,6 @@ interface CountyFocusMapProps {
   activityScore: number
 }
 
-interface PublicIssue {
-  id: string
-  concern_topic: string
-  level: 'local' | 'state' | 'national'
-  county?: string | null
-  source_type?: string
-}
-
-interface DailyIssueSnapshot {
-  date: string
-  issues: PublicIssue[]
-}
-
-const localDateKey = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
 const smoothRing = (ring: number[][], iterations = 2): number[][] => {
   let points = ring
   for (let pass = 0; pass < iterations; pass++) {
@@ -127,46 +109,6 @@ export default function CountyFocusMap({ county }: CountyFocusMapProps) {
   const [ready, setReady] = useState(false)
   const [fallbackPath, setFallbackPath] = useState('')
   const [placeData, setPlaceData] = useState<Record<string, Array<{ name: string; lat: number; lng: number }>>>({})
-  const [countyIssues, setCountyIssues] = useState<PublicIssue[]>([])
-  const flags = countyIssues.length
-
-  useEffect(() => {
-    let active = true
-
-    const loadIssues = async () => {
-      const snapshotKey = `ga-issues:v3:${county.toLowerCase()}:flags`
-      const today = localDateKey()
-      try {
-        const cached = window.localStorage.getItem(snapshotKey)
-        if (cached) {
-          const snapshot = JSON.parse(cached) as DailyIssueSnapshot
-          if (snapshot.date === today && Array.isArray(snapshot.issues)) {
-            if (active) setCountyIssues(snapshot.issues)
-            return
-          }
-        }
-
-        const response = await fetch(`/api/concerns?county=${encodeURIComponent(county)}`, { cache: 'no-store' })
-        if (!response.ok) throw new Error('Failed to load county issue flags')
-        const data = await response.json()
-        if (!active) return
-        const issues = (data.issues || []).filter((issue: PublicIssue) =>
-          issue.level === 'local' &&
-          issue.source_type === 'community_feedback' &&
-          issue.county?.toLowerCase() === county.toLowerCase()
-        )
-        setCountyIssues(issues)
-        window.localStorage.setItem(snapshotKey, JSON.stringify({ date: today, issues }))
-      } catch {
-        if (active) setCountyIssues([])
-      }
-    }
-
-    loadIssues()
-    return () => {
-      active = false
-    }
-  }, [county])
 
   useEffect(() => {
     fetch('/data/ga-places-by-county.json')
@@ -349,32 +291,6 @@ export default function CountyFocusMap({ county }: CountyFocusMapProps) {
           })
         }
 
-        const bounds = countyLayer.getBounds()
-        if (countyIssues.length > 0) {
-          const popup = document.createElement('div')
-          const heading = document.createElement('strong')
-          heading.textContent = `${countyIssues.length} voter issue${countyIssues.length === 1 ? '' : 's'}`
-          const list = document.createElement('ul')
-          list.style.margin = '8px 0 0'
-          list.style.paddingLeft = '18px'
-          countyIssues.slice(0, 8).forEach((issue) => {
-            const item = document.createElement('li')
-            item.textContent = issue.concern_topic
-            list.appendChild(item)
-          })
-          popup.append(heading, list)
-
-          L.marker([bounds.getCenter().lat, bounds.getCenter().lng], {
-            icon: L.divIcon({
-              className: '',
-              html: `<div style="font-size:42px;line-height:1;filter:drop-shadow(0 3px 3px rgba(15,23,42,.55))">🚩</div>`,
-              iconSize: [44, 44],
-              iconAnchor: [10, 42],
-            }),
-            zIndexOffset: 1000,
-          }).addTo(mapRef.current).bindPopup(popup)
-        }
-
         setReady(true)
       })
       .catch(() => setReady(false))
@@ -382,7 +298,7 @@ export default function CountyFocusMap({ county }: CountyFocusMapProps) {
     return () => {
       cancelled = true
     }
-  }, [county, placeData, countyIssues])
+  }, [county, placeData])
 
   useEffect(() => () => {
     mapRef.current?.remove()
@@ -425,17 +341,6 @@ export default function CountyFocusMap({ county }: CountyFocusMapProps) {
               </span>
             ))}
           </div>
-        </div>
-      )}
-      <div className="absolute left-3 top-3 rounded-lg border border-red-500/40 bg-slate-950/90 px-3 py-2">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Voter issue flags</p>
-        <p className="mt-1 text-sm font-black text-white">
-          {flags === 0 ? 'No flags yet' : `${flags} flag${flags === 1 ? '' : 's'} planted`}
-        </p>
-      </div>
-      {flags > 0 && (
-        <div className="absolute bottom-3 right-3 rounded-lg border border-red-400/60 bg-slate-950/85 px-3 py-2 text-xs font-bold text-white">
-          Select the red flag to see shared voter issues
         </div>
       )}
     </div>

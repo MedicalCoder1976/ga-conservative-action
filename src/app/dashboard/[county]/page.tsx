@@ -359,7 +359,7 @@ function CountyDashboardContent() {
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-400">Campaign territory</p>
                 <h2 className="mt-1 text-xl font-black text-white">{decodedCounty} County</h2>
-                <p className="mt-1 text-xs text-slate-400">Your local concerns become activity flags here.</p>
+                <p className="mt-1 text-xs text-slate-400">{decodedCounty} County, Georgia</p>
               </div>
               <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-300">
                 {score} activity pts
