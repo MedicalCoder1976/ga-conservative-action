@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import BadgeRow from '@/components/BadgeRow'
 
 interface VoterIssue {
   id: string
@@ -31,19 +32,6 @@ interface VoterIssueHubProps {
   userId: string | null
   onProgress?: () => void | Promise<void>
 }
-
-const engagementRanks = [
-  { min: 0, name: 'New Neighbor' },
-  { min: 50, name: 'Issue Spotter' },
-  { min: 150, name: 'Community Advocate' },
-  { min: 300, name: 'Precinct Organizer' },
-  { min: 600, name: 'County Connector' },
-  { min: 1200, name: 'County Champion' },
-  { min: 2500, name: 'Georgia Trailblazer' },
-]
-
-const getEngagementRank = (points: number) =>
-  [...engagementRanks].reverse().find((rank) => points >= rank.min) || engagementRanks[0]
 
 export default function VoterIssueHub({ county, userId, onProgress }: VoterIssueHubProps) {
   const [activeUserId, setActiveUserId] = useState<string | null>(userId)
@@ -371,25 +359,29 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
       )}
 
       {activeUserId && (
-        <div className="rounded-xl border border-amber-400/30 bg-gradient-to-br from-slate-900/80 to-amber-950/10 p-4 shadow-inner">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
-              <p className="mt-1 text-sm font-bold text-slate-300">
-                Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                <span className="text-amber-300">{getEngagementRank(engagement.points).name}</span>
-                {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
-                {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
-              </p>
-            </div>
-            <div className="shrink-0 rounded-xl border border-amber-500/40 bg-amber-950/50 px-5 py-3 text-center">
-              <p className="text-4xl font-black leading-none text-amber-300">{engagement.points}</p>
-              <p className="mt-1 text-[9px] font-black uppercase tracking-widest text-amber-500">pts</p>
+        <div className="space-y-3">
+          {/* Score + current badge (compact) */}
+          <div className="rounded-xl border border-amber-400/30 bg-gradient-to-br from-slate-900/80 to-amber-950/10 p-4 shadow-inner">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
+                <p className="mt-1 text-sm font-bold text-slate-300">
+                  Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
+                </p>
+                <div className="mt-2">
+                  <BadgeRow points={engagement.points} compact />
+                </div>
+              </div>
+              <div className="shrink-0 rounded-xl border border-amber-500/40 bg-amber-950/50 px-5 py-3 text-center">
+                <p className="text-4xl font-black leading-none text-amber-300">{engagement.points}</p>
+                <p className="mt-1 text-[9px] font-black uppercase tracking-widest text-amber-500">pts</p>
+              </div>
             </div>
           </div>
-          <div className="mt-4 h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
+          {/* Full badge progression row */}
+          <BadgeRow points={engagement.points} />
+          {/* Mission progress bar */}
+          <div className="h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 shadow-sm shadow-amber-500/50 transition-all duration-700"
               style={{ width: `${missionPercent}%` }}
@@ -397,8 +389,8 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
           </div>
 
           {/* Inline quick-action card */}
-          {activeUserId && missionSteps[0].complete && completedSteps < missionSteps.length && featuredIssue && (
-            <div id="quick-action-card" className="mt-4 rounded-xl border-2 border-green-500/40 bg-gradient-to-br from-green-950/30 via-slate-900 to-slate-900 p-4 shadow-lg shadow-green-900/20">
+          {missionSteps[0].complete && completedSteps < missionSteps.length && featuredIssue && (
+            <div id="quick-action-card" className="rounded-xl border-2 border-green-500/40 bg-gradient-to-br from-green-950/30 via-slate-900 to-slate-900 p-4 shadow-lg shadow-green-900/20">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-green-400">

@@ -11,6 +11,7 @@ import CountyElectionHistory from '@/components/CountyElectionHistory'
 import CountyIntelligenceCard from '@/components/CountyIntelligenceCard'
 import CountyFocusMap from '@/components/CountyFocusMap'
 import VoterIssueHub from '@/components/VoterIssueHub'
+import BadgeRow, { getCurrentBadge } from '@/components/BadgeRow'
 
 interface CountyData {
   county: any
@@ -378,10 +379,18 @@ function CountyDashboardContent() {
                     <h2 className="text-lg font-black text-white">{decodedCounty} County</h2>
                   </div>
                 </div>
-                {/* Score — prominent, full width */}
-                <div className="rounded-xl border border-amber-500/30 bg-amber-950/40 p-4 text-center">
-                  <p className="text-5xl font-black text-amber-300">{score}</p>
-                  <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-amber-500">activity points</p>
+                {/* Score + current badge */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 rounded-xl border border-amber-500/30 bg-amber-950/40 p-3 text-center">
+                    <p className="text-5xl font-black text-amber-300">{score}</p>
+                    <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-amber-500">pts</p>
+                  </div>
+                  <div className={`rounded-xl border-2 p-3 text-center ${getCurrentBadge(score).color}`}>
+                    <p className="text-3xl leading-none">{getCurrentBadge(score).emoji}</p>
+                    <p className={`mt-1 text-[10px] font-black leading-tight ${getCurrentBadge(score).textColor}`}>
+                      {getCurrentBadge(score).name}
+                    </p>
+                  </div>
                 </div>
               </div>
             ) : (
