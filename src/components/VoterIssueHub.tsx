@@ -316,7 +316,19 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   }
 
   const rankedCount = Object.keys(priorities).length
-  const localIssues = issues.filter((i) => i.level === 'local' && i.source_type === 'community_feedback')
+  // Deduplicate by topic name (case-insensitive) — keep the entry with most reports
+  const localIssuesRaw = issues.filter((i) => i.level === 'local' && i.source_type === 'community_feedback')
+  const localIssues = Array.from(
+    localIssuesRaw.reduce((map, issue) => {
+      const key = issue.concern_topic.toLowerCase().trim()
+      const existing = map.get(key)
+      if (!existing || (issue.community_reports || 0) + (issue.county_outreach || 0) >= (existing.community_reports || 0) + (existing.county_outreach || 0)) {
+        map.set(key, issue)
+      }
+      return map
+    }, new Map<string, typeof issues[number]>())
+    .values()
+  )
   const stateIssues = issues.filter((i) => i.level !== 'local')
   // Featured issue only from user-reported local issues — never default to statewide/national
   const featuredIssue = localIssues.find((i) => i.id === selectedIssue)
@@ -346,9 +358,6 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
               <p className="mt-0.5 text-xs text-slate-300">Every voter conversation earns +10 pts · the more you talk, the higher you climb</p>
             </div>
           </div>
-          <span className={`self-start rounded-full border px-4 py-1.5 text-xs font-black sm:self-auto ${completedSteps === missionSteps.length ? 'border-green-400 bg-green-500/20 text-green-200' : missionPercent > 0 ? 'border-amber-400/50 bg-amber-500/20 text-amber-200' : 'border-slate-500 bg-slate-800 text-slate-300'}`}>
-            {completedSteps === missionSteps.length ? '🎉 Mission complete!' : `${missionPercent}% complete`}
-          </span>
         </div>
       </div>
 
@@ -363,17 +372,22 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
 
       {activeUserId && (
         <div className="rounded-xl border border-amber-400/30 bg-gradient-to-br from-slate-900/80 to-amber-950/10 p-4 shadow-inner">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
-            <p className="mt-1 text-lg font-black text-white">
-              Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
-            </p>
-            <p className="mt-1 text-xs text-slate-400">
-              <span className="font-bold text-amber-300">{getEngagementRank(engagement.points).name}</span>
-              {' · '}{engagement.points} pts
-              {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
-              {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
-            </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-400">Your score</p>
+              <p className="mt-1 text-sm font-bold text-slate-300">
+                Talk to voters in {county} County. <span className="text-amber-300">+10 pts per conversation.</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                <span className="text-amber-300">{getEngagementRank(engagement.points).name}</span>
+                {engagement.countyRank ? ` · #${engagement.countyRank} in ${county}` : ''}
+                {engagement.stateRank ? ` · #${engagement.stateRank} in Georgia` : ''}
+              </p>
+            </div>
+            <div className="shrink-0 rounded-xl border border-amber-500/40 bg-amber-950/50 px-5 py-3 text-center">
+              <p className="text-4xl font-black leading-none text-amber-300">{engagement.points}</p>
+              <p className="mt-1 text-[9px] font-black uppercase tracking-widest text-amber-500">pts</p>
+            </div>
           </div>
           <div className="mt-4 h-4 overflow-hidden rounded-full border border-slate-700 bg-slate-900 shadow-inner" aria-label={`Mission ${missionPercent}% complete`}>
             <div
