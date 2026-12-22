@@ -460,62 +460,20 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
         </Link>
       )}
 
-      {/* ── Part 1: Write your issue + your reported issues ── */}
-      <div id="add-issue-form" className="mt-6 grid gap-5 lg:grid-cols-2">
-        {/* Add issue form — always first so users write their own */}
-        <div className="rounded-xl border-2 border-red-500/50 bg-gradient-to-br from-red-950/30 via-slate-900 to-slate-900 p-5 shadow-xl shadow-red-900/10">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="text-2xl">🚩</span>
-            <div>
-              <h3 className="font-black text-white">What are voters talking about?</h3>
-              <p className="text-xs text-slate-400">Write it down — it becomes your issue to track in {county} County</p>
-            </div>
-          </div>
-          {activeUserId ? (
-            <div className="space-y-3">
-              <input
-                value={newIssue}
-                onChange={(event) => setNewIssue(event.target.value)}
-                placeholder="e.g. Property taxes are too high"
-                className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none"
-              />
-              <textarea
-                value={newIssueDetails}
-                onChange={(event) => setNewIssueDetails(event.target.value)}
-                placeholder="What exactly are they saying? (optional)"
-                className="min-h-20 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none"
-              />
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-green-500/40 bg-green-950/20 p-3 text-xs text-slate-200 hover:bg-green-950/30">
-                <input type="checkbox" checked={contactMade} onChange={(event) => setContactMade(event.target.checked)} className="mt-0.5 accent-green-500" />
-                <span>
-                  <span className="font-black text-green-200">Already spoke to a voter about this</span>
-                  <span className="mt-1 block text-green-300/80">+25 pts total (issue + contact)</span>
-                </span>
-              </label>
-              <button type="button" onClick={addIssue} className="w-full rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-4 py-3 font-black text-white shadow-lg shadow-red-900/40 transition hover:from-red-500 hover:to-red-400">
-                🚩 Report this issue +10 pts
-              </button>
-            </div>
-          ) : (
-            <Link href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`} className="mt-4 block rounded-xl border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center font-bold text-blue-200 transition hover:bg-blue-900/30">
-              🔐 Sign in to report an issue
-            </Link>
-          )}
-        </div>
+      {/* ── Part 1: Active county issues + write form ── */}
+      <div id="add-issue-form" className="mt-6 space-y-6">
 
-        {/* Your reported local issues */}
-        <div>
-          <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-red-400">Your reported issues in {county}</p>
-          {loading ? (
-            <p className="text-sm text-slate-400">Loading…</p>
-          ) : localIssues.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-600 py-10 text-center">
-              <span className="text-3xl">📋</span>
-              <p className="text-sm font-black text-slate-300">No issues reported yet</p>
-              <p className="text-xs text-slate-500">Write your first one using the form ←</p>
+        {/* Existing community issues — shown first when they exist */}
+        {!loading && localIssues.length > 0 && (
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="text-xl">🚩</span>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-red-400">What voters in {county} are talking about</p>
+                <p className="text-xs text-slate-400">Talk to voters about these issues and log each conversation — +10 pts every time</p>
+              </div>
             </div>
-          ) : (
-            <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {localIssues.map((issue) => {
                 const totalActivity = (issue.community_reports || 0) + (issue.county_outreach || 0) + (issue.county_feedback || 0)
                 const noteOpen = selectedIssue === issue.id
@@ -524,7 +482,7 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                     <h3 className="font-black text-white">{issue.concern_topic}</h3>
                     {issue.description && <p className="mt-1 text-xs text-slate-300">{issue.description}</p>}
                     <p className="mt-2 text-[11px] text-slate-500">
-                      {totalActivity > 0 ? `🔥 ${totalActivity} report${totalActivity === 1 ? '' : 's'}` : '🆕 No logs yet — tap below'}
+                      {totalActivity > 0 ? `🔥 ${totalActivity} community report${totalActivity === 1 ? '' : 's'}` : '🆕 No logs yet — be the first'}
                     </p>
                     {activeUserId ? (
                       <div className="mt-3 space-y-2">
@@ -551,6 +509,57 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
                   </article>
                 )
               })}
+            </div>
+          </div>
+        )}
+
+        {/* Write your own issue — always present but secondary when issues already exist */}
+        <div className={`grid gap-5 ${localIssues.length > 0 ? 'lg:grid-cols-[1fr_1fr]' : ''}`}>
+          <div className="rounded-xl border-2 border-red-500/50 bg-gradient-to-br from-red-950/30 via-slate-900 to-slate-900 p-5 shadow-xl shadow-red-900/10">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="text-2xl">📝</span>
+              <div>
+                <h3 className="font-black text-white">
+                  {localIssues.length > 0 ? 'Heard something different?' : 'What are voters talking about?'}
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {localIssues.length > 0
+                    ? 'Add a new concern to track in ' + county + ' County'
+                    : 'Write it down — it becomes your issue to track in ' + county + ' County'}
+                </p>
+              </div>
+            </div>
+            {activeUserId ? (
+              <div className="space-y-3">
+                <input value={newIssue} onChange={(event) => setNewIssue(event.target.value)} placeholder="e.g. Property taxes are too high" className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none" />
+                <textarea value={newIssueDetails} onChange={(event) => setNewIssueDetails(event.target.value)} placeholder="What exactly are they saying? (optional)" className="min-h-20 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-red-500/60 focus:outline-none" />
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-green-500/40 bg-green-950/20 p-3 text-xs text-slate-200 hover:bg-green-950/30">
+                  <input type="checkbox" checked={contactMade} onChange={(event) => setContactMade(event.target.checked)} className="mt-0.5 accent-green-500" />
+                  <span>
+                    <span className="font-black text-green-200">Already spoke to a voter about this</span>
+                    <span className="mt-1 block text-green-300/80">+25 pts total (issue + contact)</span>
+                  </span>
+                </label>
+                <button type="button" onClick={addIssue} className="w-full rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-4 py-3 font-black text-white shadow-lg shadow-red-900/40 transition hover:from-red-500 hover:to-red-400">
+                  🚩 Report this issue +10 pts
+                </button>
+              </div>
+            ) : (
+              <Link href={`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(county)}`)}`} className="mt-4 block rounded-xl border border-blue-500/50 bg-blue-950/30 px-4 py-3 text-center font-bold text-blue-200 transition hover:bg-blue-900/30">
+                🔐 Sign in to report an issue
+              </Link>
+            )}
+          </div>
+
+          {/* When no issues exist yet, show an empty state prompt */}
+          {loading && (
+            <p className="text-sm text-slate-400">Loading…</p>
+          )}
+          {!loading && localIssues.length === 0 && (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-700 py-10 text-center">
+              <span className="text-4xl">📋</span>
+              <p className="font-black text-slate-300">No one has reported an issue in {county} yet</p>
+              <p className="text-xs text-slate-500">Be the first — use the form to add a voter concern</p>
             </div>
           )}
         </div>
