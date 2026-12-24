@@ -17,6 +17,35 @@ interface DailyIssueSnapshot {
   issues: Record<string, string[]>;
 }
 
+const normalizeCountyName = (county: string) =>
+  county.replace(/ county$/i, '').trim().toLowerCase();
+
+const normalizeIssueTitle = (issue: string) => issue.trim();
+
+const isPlaceholderIssue = (issue: string) => {
+  const normalized = normalizeIssueTitle(issue).toLowerCase();
+  return [
+    '',
+    'no voter contact',
+    'no issue',
+    'no issues',
+    'none',
+    'n/a',
+    'not specified',
+  ].includes(normalized);
+};
+
+const dedupeIssues = (issues: string[]) => {
+  const unique = new Map<string, string>();
+  for (const issue of issues) {
+    const title = normalizeIssueTitle(issue);
+    if (!title || isPlaceholderIssue(title)) continue;
+    const key = title.toLowerCase();
+    if (!unique.has(key)) unique.set(key, title);
+  }
+  return Array.from(unique.values());
+};
+
 const localDateKey = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -56,7 +85,7 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
   useEffect(() => {
     let active = true;
     const fetchIssues = async () => {
-      const snapshotKey = 'ga-issues:v3:statewide:flags';
+      const snapshotKey = 'ga-issues:v5:statewide:flags';
       const today = localDateKey();
       try {
         const cached = window.localStorage.getItem(snapshotKey);
@@ -76,8 +105,12 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
         const nextIssues: Record<string, string[]> = {};
         for (const issue of data.issues || []) {
           if (issue.level !== 'local' || issue.source_type !== 'community_feedback' || !issue.county || !issue.concern_topic) continue;
-          nextIssues[issue.county] ||= [];
-          nextIssues[issue.county].push(issue.concern_topic);
+          const countyKey = normalizeCountyName(issue.county);
+          nextIssues[countyKey] ||= [];
+          nextIssues[countyKey].push(issue.concern_topic);
+        }
+        for (const countyKey of Object.keys(nextIssues)) {
+          nextIssues[countyKey] = dedupeIssues(nextIssues[countyKey]);
         }
         setCountyIssues(nextIssues);
         window.localStorage.setItem(snapshotKey, JSON.stringify({ date: today, issues: nextIssues }));
@@ -300,7 +333,8 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
     issueFlagsRef.current = L.current.layerGroup().addTo(map.current);
     geoData.features.forEach((feature: any) => {
       const countyName = feature?.properties?.name;
-      const issues = countyIssues[countyName] || [];
+      if (!countyName) return;
+      const issues = dedupeIssues(countyIssues[normalizeCountyName(countyName)] || countyIssues[countyName] || []);
       if (!issues.length) return;
 
       let coordinates = feature.geometry?.coordinates;
@@ -321,6 +355,13 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
       });
       popup.append(heading, list);
 
+      const visibleSummary = issues.slice(0, 3).join('; ');
+      const remainingCount = issues.length - 3;
+      const tooltipSummary = remainingCount > 0
+        ? `${visibleSummary}; +${remainingCount} more`
+        : visibleSummary;
+      const tooltipText = `${countyName} County: ${issues.length} voter issue${issues.length === 1 ? '' : 's'} — ${tooltipSummary}`;
+
       L.current.marker([centroid[1], centroid[0]], {
         icon: L.current.divIcon({
           className: '',
@@ -329,8 +370,14 @@ export default function GeorgiaCountyMapLeaflet({ onCountyClick }: GeorgiaCounty
           iconAnchor: [6, 31],
         }),
         zIndexOffset: 1200,
-        title: `${issues.length} voter issue${issues.length === 1 ? '' : 's'} in ${countyName} County`,
-      }).addTo(issueFlagsRef.current).bindPopup(popup);
+        title: tooltipText,
+      }).addTo(issueFlagsRef.current)
+        .bindTooltip(tooltipText, {
+          direction: 'top',
+          offset: [0, -24],
+          opacity: 1,
+        })
+        .bindPopup(popup);
     });
 
     return () => {

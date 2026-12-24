@@ -353,6 +353,45 @@ function CountyDashboardContent() {
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <section aria-label="County listening campaign" className="mb-6 grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: '🔍', label: 'Listen', detail: 'Choose or report a real voter issue', href: '#county-mission' },
+            { icon: '🧠', label: 'Learn', detail: 'Review verified county and election data', href: '#county-intel' },
+            { icon: '🏗️', label: 'Build', detail: 'Log contacts and notes to complete the mission', href: '#county-mission' },
+          ].map((mission, index) => (
+            <a
+              key={mission.label}
+              href={mission.href}
+              className={`rounded-xl border-2 p-4 transition hover:-translate-y-0.5 ${
+                index === 0
+                  ? 'border-red-500/60 bg-red-950/30'
+                  : index === 1
+                    ? 'border-blue-500/60 bg-blue-950/30'
+                    : 'border-amber-500/60 bg-amber-950/30'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <span className="text-2xl">{mission.icon}</span>
+                <div>
+                  <p className="font-black text-white">{mission.label}</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-300">{mission.detail}</p>
+                </div>
+              </div>
+            </a>
+          ))}
+        </section>
+
+        <section
+          aria-label={`${decodedCounty} County at a glance`}
+          className="mb-6 rounded-xl border-2 border-blue-500/30 bg-slate-900/70 p-5"
+        >
+          <h2 className="text-lg font-black text-white">{decodedCounty} County at a glance</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-300">
+            {decodedCounty} County, Georgia, includes election trends and county-level demographic information when available.
+            This page also shows community-reported local issues and tools for logging voter conversations and notes.
+          </p>
+        </section>
+
         {/* County command center */}
         <section className="mb-8 grid gap-6 lg:grid-cols-[1.45fr_.55fr]">
           <div className="overflow-hidden rounded-xl border-2 border-slate-600/50 bg-slate-800/60">
@@ -515,7 +554,7 @@ function CountyDashboardContent() {
 
         {/* Verified Presidential and 2026 Election Trends */}
         {data.electionTrends && (
-          <div className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
+          <div id="county-intel" className="bg-gradient-to-br from-slate-800 to-slate-700 border-2 border-slate-600/50 rounded-xl p-8 mb-8">
             <h2 className="text-2xl font-black text-slate-300 mb-2">📊 VERIFIED ELECTION TRENDS</h2>
             <p className="text-sm text-slate-400 mb-6">Verified county returns for 2016, 2020, 2024, and 2026</p>
             

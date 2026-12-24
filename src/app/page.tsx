@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { ChevronRight, MapPin, TrendingUp, Users, BookOpen, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 
 const GeorgiaCountyMapLeaflet = dynamic(
   () => import('@/components/GeorgiaCountyMapLeaflet'),
@@ -14,7 +15,55 @@ const GeorgiaCountyMapLeaflet = dynamic(
 export default function HomePage() {
   const [electionData, setElectionData] = useState<Record<string, any>>({})
   const [isAdmin, setIsAdmin] = useState(false)
+  const [showIssueModal, setShowIssueModal] = useState(false)
+  const [countyNames, setCountyNames] = useState<string[]>([])
+  const [issueCounty, setIssueCounty] = useState('')
+  const [issueTitle, setIssueTitle] = useState('')
+  const [issueDetails, setIssueDetails] = useState('')
+  const [issueStatus, setIssueStatus] = useState('')
+  const [submittingIssue, setSubmittingIssue] = useState(false)
   const router = useRouter()
+
+  const faqItems = [
+    {
+      question: 'What information does GA Issues provide?',
+      answer:
+        'GA Issues provides Georgia county election trends, voter drift comparisons, county demographics, estimated non-voter data, and community-reported local issues.',
+    },
+    {
+      question: 'How many Georgia counties are included?',
+      answer:
+        'GA Issues covers all 159 Georgia counties. You can open the county map or select a county from the dashboard to view its information.',
+    },
+    {
+      question: 'What does voter drift measure?',
+      answer:
+        'Voter drift compares changes in county Democratic and Republican vote shares across election cycles. A positive Republican change or negative Democratic change is shown to indicate the direction and size of change.',
+    },
+    {
+      question: 'Where do Georgia election results come from?',
+      answer:
+        'Election results are presented from official election datasets and Georgia election records. Data sources and county-level details should be checked on each record before drawing a conclusion.',
+    },
+    {
+      question: 'How can I report or discuss a local issue?',
+      answer:
+        'Sign in, choose a Georgia county, and use the local issue tools to report an issue or log a voter conversation and note.',
+    },
+  ]
+
+  const faqStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  }
 
   useEffect(() => {
     let active = true
@@ -31,12 +80,80 @@ export default function HomePage() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!showIssueModal) return
+    fetch('/data/georgia-counties-all-159.json')
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        const names = (data?.features || [])
+          .map((feature: any) => feature?.properties?.name)
+          .filter((name: unknown): name is string => typeof name === 'string')
+          .sort((a: string, b: string) => a.localeCompare(b))
+        setCountyNames(names)
+      })
+      .catch(() => setCountyNames([]))
+  }, [showIssueModal])
+
+  const submitIssue = async () => {
+    setIssueStatus('')
+    if (!issueCounty) {
+      setIssueStatus('Choose a Georgia county.')
+      return
+    }
+    if (issueTitle.trim().length < 3) {
+      setIssueStatus('Enter a clear issue title.')
+      return
+    }
+
+    setSubmittingIssue(true)
+    try {
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        router.push(`/auth/login?returnTo=${encodeURIComponent(`/dashboard/${encodeURIComponent(issueCounty)}`)}`)
+        return
+      }
+
+      const response = await fetch('/api/concerns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'add_issue',
+          county: issueCounty,
+          topic: issueTitle.trim(),
+          description: issueDetails.trim(),
+          what_they_say: issueDetails.trim(),
+          contact_made: false,
+        }),
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(result.error || 'Unable to report the issue.')
+      }
+
+      window.localStorage.removeItem('ga-issues:v5:statewide:flags')
+      setShowIssueModal(false)
+      setIssueTitle('')
+      setIssueDetails('')
+      setIssueStatus('')
+      router.push(`/dashboard/${encodeURIComponent(issueCounty)}`)
+    } catch (error) {
+      setIssueStatus(error instanceof Error ? error.message : 'Unable to report the issue.')
+    } finally {
+      setSubmittingIssue(false)
+    }
+  }
+
   const handleCountyClick = (county: string) => {
     router.push(`/dashboard/${encodeURIComponent(county)}`)
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white via-red-50 to-white text-slate-900 overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }}
+      />
       {/* Header */}
       <header className="relative z-50 sticky top-0 bg-white/95 backdrop-blur-md border-b-2 border-red-600 shadow-md">
         <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -58,18 +175,47 @@ export default function HomePage() {
               </Link>
             )}
           </nav>
-          <Link
-            href="/auth/login"
-            className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 text-lg rounded-lg transition inline-block"
-          >
-            Join Now
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowIssueModal(true)}
+              className="hidden rounded-lg border-2 border-red-600 px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50 sm:inline-block"
+            >
+              🚩 Report Issue
+            </button>
+            <Link
+              href="/auth/login"
+              className="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-3 text-lg rounded-lg transition inline-block"
+            >
+              Join Now
+            </Link>
+          </div>
         </div>
       </header>
 
+      <main>
       {/* HERO + MAP LAYOUT: Desktop side-by-side, Mobile stacked */}
       <section className="relative z-10">
         <div className="max-w-7xl mx-auto px-6 py-16 sm:py-24">
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Campaign resources">
+            {[
+              { icon: '🗣️', label: 'Voice', value: 'Earn by listening' },
+              { icon: '📝', label: 'Insight', value: 'Earn by notes' },
+              { icon: '🤝', label: 'Trust', value: 'Earn by follow-up' },
+              { icon: '📚', label: 'Knowledge', value: 'Earn by learning' },
+              { icon: '🌐', label: 'Reach', value: 'Earn by sharing' },
+            ].map((resource) => (
+              <div key={resource.label} className="rounded-xl border-2 border-amber-500/50 bg-white px-3 py-3 shadow-md">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">{resource.icon}</span>
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-800">{resource.label}</p>
+                    <p className="text-[10px] font-bold text-slate-500">{resource.value}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
           {/* Mobile-first: Map at top, then hero (responsive grid) */}
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* LEFT: Hero Text (shown below on mobile, left on desktop) */}
@@ -101,6 +247,13 @@ export default function HomePage() {
                 >
                   Explore Now <ArrowRight className="w-5 h-5" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowIssueModal(true)}
+                  className="border-2 border-red-600 bg-white text-red-600 hover:bg-red-50 font-bold px-8 py-4 text-lg rounded-lg transition text-center"
+                >
+                  🚩 Report a Local Issue
+                </button>
                 <a
                   href="#map"
                   className="border-2 border-red-600 text-red-600 hover:bg-red-50 font-bold px-8 py-4 text-lg rounded-lg transition text-center"
@@ -247,6 +400,56 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Direct answers for users and AI answer engines */}
+      <section id="answers" className="relative z-10 max-w-5xl mx-auto px-6 py-20">
+        <div className="text-center mb-10">
+          <p className="text-sm font-black uppercase tracking-[0.2em] text-red-600">Direct answers</p>
+          <h2 className="mt-3 text-4xl font-black text-slate-900">Frequently Asked Questions</h2>
+        </div>
+        <div className="space-y-4">
+          {[
+            {
+              question: 'What information does GA Issues provide?',
+              answer:
+                'GA Issues provides Georgia county election trends, voter drift comparisons, county demographics, estimated non-voter data, and community-reported local issues.',
+            },
+            {
+              question: 'How many Georgia counties are included?',
+              answer:
+                'GA Issues covers all 159 Georgia counties. You can open the county map or select a county from the dashboard to view its information.',
+            },
+            {
+              question: 'What does voter drift measure?',
+              answer:
+                'Voter drift compares changes in county Democratic and Republican vote shares across election cycles, showing the direction and size of a county-level shift.',
+            },
+            {
+              question: 'Where do Georgia election results come from?',
+              answer:
+                'Election results are presented from official election datasets and Georgia election records. Source details should be checked alongside individual county results.',
+            },
+            {
+              question: 'How can I report or discuss a local issue?',
+              answer:
+                'Sign in, choose a Georgia county, and use the local issue tools to report an issue or log a voter conversation and note.',
+            },
+          ].map((item) => (
+            <details
+              key={item.question}
+              className="group rounded-xl border-2 border-slate-200 bg-white px-6 py-5 shadow-sm"
+            >
+              <summary className="cursor-pointer list-none font-black text-slate-900">
+                <span className="flex items-center justify-between gap-4">
+                  <span>{item.question}</span>
+                  <span className="text-red-600 transition group-open:rotate-45">+</span>
+                </span>
+              </summary>
+              <p className="mt-4 leading-7 text-slate-700">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="relative z-10 max-w-4xl mx-auto px-6 py-20">
         <div className="bg-gradient-to-r from-red-100 to-red-50 border-2 border-red-600 rounded-2xl p-12 text-center">
@@ -262,6 +465,94 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      </main>
+
+      {showIssueModal && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-issue-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowIssueModal(false)
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl border-2 border-red-600 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.2em] text-red-600">Community report</p>
+                <h2 id="report-issue-title" className="mt-1 text-2xl font-black text-slate-900">
+                  Report a local issue
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Choose a county and describe what voters are saying. Sign-in is required to submit.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowIssueModal(false)}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-black text-slate-600 transition hover:bg-slate-100"
+                aria-label="Close issue form"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-slate-800">County</span>
+                <select
+                  value={issueCounty}
+                  onChange={(event) => setIssueCounty(event.target.value)}
+                  className="w-full rounded-lg border-2 border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-red-600"
+                >
+                  <option value="">Select a Georgia county</option>
+                  {countyNames.map((countyName) => (
+                    <option key={countyName} value={countyName}>{countyName}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-slate-800">Issue title</span>
+                <input
+                  value={issueTitle}
+                  onChange={(event) => setIssueTitle(event.target.value)}
+                  placeholder="e.g. Property taxes are too high"
+                  maxLength={120}
+                  className="w-full rounded-lg border-2 border-slate-300 px-4 py-3 text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-600"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-slate-800">What are voters saying?</span>
+                <textarea
+                  value={issueDetails}
+                  onChange={(event) => setIssueDetails(event.target.value)}
+                  placeholder="Add a short, non-personal summary..."
+                  maxLength={1000}
+                  className="min-h-28 w-full rounded-lg border-2 border-slate-300 px-4 py-3 text-slate-900 outline-none placeholder:text-slate-400 focus:border-red-600"
+                />
+              </label>
+
+              {issueStatus && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+                  {issueStatus}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={submitIssue}
+                disabled={submittingIssue}
+                className="w-full rounded-xl bg-red-600 px-5 py-4 font-black text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submittingIssue ? 'Submitting...' : '🚩 Submit local issue'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="relative z-10 border-t-2 border-red-600 mt-20 pt-12 pb-8 px-6 bg-white">

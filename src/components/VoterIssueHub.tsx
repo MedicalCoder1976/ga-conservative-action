@@ -304,8 +304,24 @@ export default function VoterIssueHub({ county, userId, onProgress }: VoterIssue
   }
 
   const rankedCount = Object.keys(priorities).length
+  const isPlaceholderIssue = (topic: string) => {
+    const normalized = topic.trim().toLowerCase()
+    return [
+      '',
+      'no voter contact',
+      'no issue',
+      'no issues',
+      'none',
+      'n/a',
+      'not specified',
+    ].includes(normalized)
+  }
   // Deduplicate by topic name (case-insensitive) — keep the entry with most reports
-  const localIssuesRaw = issues.filter((i) => i.level === 'local' && i.source_type === 'community_feedback')
+  const localIssuesRaw = issues.filter((i) =>
+    i.level === 'local'
+    && i.source_type === 'community_feedback'
+    && !isPlaceholderIssue(i.concern_topic)
+  )
   const localIssues = Array.from(
     localIssuesRaw.reduce((map, issue) => {
       const key = issue.concern_topic.toLowerCase().trim()
