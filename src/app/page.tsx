@@ -197,6 +197,26 @@ export default function HomePage() {
       {/* HERO + MAP LAYOUT: Desktop side-by-side, Mobile stacked */}
       <section className="relative z-10">
         <div className="max-w-7xl mx-auto px-6 py-16 sm:py-24">
+          <div className="mb-8 rounded-2xl border-2 border-indigo-500/60 bg-gradient-to-r from-indigo-950/90 via-slate-900 to-red-950/80 p-5 shadow-xl">
+            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-indigo-300">New gameplay mode</p>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-black text-white">Georgia Strategy Campaign</h2>
+            <p className="mt-2 max-w-3xl text-sm sm:text-base text-slate-200">
+              Play county-by-county: listen, learn, report real issues, and build measurable civic momentum across Georgia.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                '🗺️ Territory map',
+                '🏆 Progress system',
+                '🚩 Issue missions',
+                '🤝 Community actions',
+              ].map((pill) => (
+                <span key={pill} className="rounded-full border border-indigo-400/40 bg-indigo-900/30 px-3 py-1 text-xs font-black text-indigo-100">
+                  {pill}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Campaign resources">
             {[
               { icon: '🗣️', label: 'Voice', value: 'Earn by listening' },
@@ -284,6 +304,33 @@ export default function HomePage() {
               />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 max-w-7xl mx-auto px-6 pb-8">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              title: '1) Scout counties',
+              text: 'Open the Georgia map and pick a county with active voter drift or local issue pressure.',
+              color: 'border-blue-500/50 bg-blue-950/20',
+            },
+            {
+              title: '2) Run listening missions',
+              text: 'Log voter contacts, capture notes, and report real concerns to grow county momentum.',
+              color: 'border-amber-500/50 bg-amber-950/20',
+            },
+            {
+              title: '3) Build regional reach',
+              text: 'Repeat county missions to unlock badges, resources, and stronger Georgia-wide impact.',
+              color: 'border-red-500/50 bg-red-950/20',
+            },
+          ].map((step) => (
+            <div key={step.title} className={`rounded-xl border-2 p-5 ${step.color}`}>
+              <h3 className="text-lg font-black text-white">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-200">{step.text}</p>
+            </div>
+          ))}
         </div>
       </section>
 

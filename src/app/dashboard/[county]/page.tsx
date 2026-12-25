@@ -353,6 +353,21 @@ function CountyDashboardContent() {
       </header>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <section className="mb-6 rounded-xl border-2 border-indigo-500/50 bg-gradient-to-r from-indigo-950/40 via-slate-900 to-red-950/30 p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-indigo-300">County turn planner</p>
+              <h2 className="mt-1 text-xl font-black text-white">{decodedCounty} Campaign Turn</h2>
+              <p className="mt-1 text-xs text-slate-300">Complete these in order for fastest score growth and issue coverage.</p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <a href="#county-mission" className="rounded-lg border border-red-500/60 bg-red-950/30 px-3 py-2 text-center text-xs font-black text-red-100 hover:bg-red-900/30 transition">🚩 Report</a>
+              <a href="#county-mission" className="rounded-lg border border-green-500/60 bg-green-950/30 px-3 py-2 text-center text-xs font-black text-green-100 hover:bg-green-900/30 transition">🤝 Contact</a>
+              <a href="#county-intel" className="rounded-lg border border-blue-500/60 bg-blue-950/30 px-3 py-2 text-center text-xs font-black text-blue-100 hover:bg-blue-900/30 transition">📊 Learn</a>
+            </div>
+          </div>
+        </section>
+
         <section aria-label="County listening campaign" className="mb-6 grid gap-3 sm:grid-cols-3">
           {[
             { icon: '🔍', label: 'Listen', detail: 'Choose or report a real voter issue', href: '#county-mission' },
